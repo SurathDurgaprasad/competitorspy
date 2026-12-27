@@ -1,0 +1,23 @@
+{
+  "client": "kaveri-home",
+  "as_of": "2026-12-19T07:00",
+  "week": "13 to 19 Dec 2026",
+  "headline": "First look saved. Changes start showing from next week.",
+  "baseline": true,
+  "changes": [],
+  "skipped": [
+    {
+      "competitor": "UrbanBrew",
+      "url": "https://urbanbrew.example/wholesale-prices",
+      "reason": "robots",
+      "message": "robots.txt on urbanbrew.example asks bots not to read /wholesale-prices"
+    },
+    {
+      "competitor": "UrbanBrew",
+      "url": "https://urbanbrew.example/offers",
+      "reason": "challenge",
+      "message": "https://urbanbrew.example/offers showed a bot check, so it was skipped"
+    }
+  ],
+  "pages_read": 8
+}

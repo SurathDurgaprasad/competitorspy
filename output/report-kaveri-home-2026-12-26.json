@@ -1,0 +1,286 @@
+{
+  "client": "kaveri-home",
+  "as_of": "2026-12-26T07:00",
+  "week": "20 to 26 Dec 2026",
+  "headline": "14 changes this week, 5 worth acting on. The biggest: NovaKitchen cut AirFry Pro 5L from ₹6,499 to ₹5,499.",
+  "baseline": false,
+  "changes": [
+    {
+      "competitor": "NovaKitchen",
+      "kind": "price_down",
+      "label": "Price cut",
+      "severity": "high",
+      "summary": "Cut AirFry Pro 5L from ₹6,499 to ₹5,499 (15% lower)",
+      "urls": [
+        "https://novakitchen.example/products"
+      ],
+      "page_kinds": [
+        "pricing"
+      ],
+      "old": 6499.0,
+      "new": 5499.0,
+      "pct": -15.4,
+      "detail": {
+        "was_price": null
+      }
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "new_product",
+      "label": "New product",
+      "severity": "high",
+      "summary": "Launched Smart Induction Cooktop at ₹3,999",
+      "urls": [
+        "https://novakitchen.example/products"
+      ],
+      "page_kinds": [
+        "pricing"
+      ],
+      "old": null,
+      "new": 3999.0,
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "promotion_started",
+      "label": "New offer",
+      "severity": "high",
+      "summary": "Started an offer: “New Year Sale: up to 25% off air fryers till 5 January. Free delivery on orders above ₹999.”",
+      "urls": [
+        "https://novakitchen.example/",
+        "https://novakitchen.example/products"
+      ],
+      "page_kinds": [
+        "home",
+        "pricing"
+      ],
+      "old": null,
+      "new": "New Year Sale: up to 25% off air fryers till 5 January. Free delivery on orders above ₹999.",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "new_service",
+      "label": "New service",
+      "severity": "high",
+      "summary": "Added a service: Free installation in Hyderabad and Bengaluru",
+      "urls": [
+        "https://novakitchen.example/"
+      ],
+      "page_kinds": [
+        "home"
+      ],
+      "old": null,
+      "new": "Free installation in Hyderabad and Bengaluru",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "new_service",
+      "label": "New service",
+      "severity": "high",
+      "summary": "Added a service: Monthly bean subscription",
+      "urls": [
+        "https://urbanbrew.example/"
+      ],
+      "page_kinds": [
+        "home"
+      ],
+      "old": null,
+      "new": "Monthly bean subscription",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "price_up",
+      "label": "Price rise",
+      "severity": "medium",
+      "summary": "Raised BrewMaster Espresso Machine from ₹18,990 to ₹19,590 (3% higher)",
+      "urls": [
+        "https://urbanbrew.example/machines"
+      ],
+      "page_kinds": [
+        "pricing"
+      ],
+      "old": 18990.0,
+      "new": 19590.0,
+      "pct": 3.2,
+      "detail": {
+        "was_price": null
+      }
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "product_removed",
+      "label": "Product removed",
+      "severity": "medium",
+      "summary": "Stopped listing French Press 1L",
+      "urls": [
+        "https://urbanbrew.example/machines"
+      ],
+      "page_kinds": [
+        "pricing"
+      ],
+      "old": 1290.0,
+      "new": null,
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "announcement",
+      "label": "Announcement",
+      "severity": "medium",
+      "summary": "Posted: Now delivering in Pune and Nagpur",
+      "urls": [
+        "https://novakitchen.example/news"
+      ],
+      "page_kinds": [
+        "news"
+      ],
+      "old": null,
+      "new": "Now delivering in Pune and Nagpur",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "announcement",
+      "label": "Announcement",
+      "severity": "medium",
+      "summary": "Posted: Introducing UrbanBrew Club: fresh beans every month",
+      "urls": [
+        "https://urbanbrew.example/blog"
+      ],
+      "page_kinds": [
+        "news"
+      ],
+      "old": null,
+      "new": "Introducing UrbanBrew Club: fresh beans every month",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "redesign",
+      "label": "Page redesign",
+      "severity": "medium",
+      "summary": "Changed the page layout. Menu now adds Subscriptions.",
+      "urls": [
+        "https://urbanbrew.example/",
+        "https://urbanbrew.example/machines",
+        "https://urbanbrew.example/careers",
+        "https://urbanbrew.example/blog"
+      ],
+      "page_kinds": [
+        "home",
+        "pricing",
+        "careers",
+        "news"
+      ],
+      "old": null,
+      "new": null,
+      "pct": null,
+      "detail": {
+        "nav_added": [
+          "Subscriptions"
+        ],
+        "nav_removed": []
+      }
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "job_posted",
+      "label": "New job opening",
+      "severity": "medium",
+      "summary": "Hiring: Head of Growth (Mumbai)",
+      "urls": [
+        "https://novakitchen.example/careers"
+      ],
+      "page_kinds": [
+        "careers"
+      ],
+      "old": null,
+      "new": "Head of Growth (Mumbai)",
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "promotion_ended",
+      "label": "Offer ended",
+      "severity": "low",
+      "summary": "Ended an offer: “Diwali Sale: flat 20% off on all kettles. Use code DIWALI20.”",
+      "urls": [
+        "https://novakitchen.example/",
+        "https://novakitchen.example/products"
+      ],
+      "page_kinds": [
+        "home",
+        "pricing"
+      ],
+      "old": "Diwali Sale: flat 20% off on all kettles. Use code DIWALI20.",
+      "new": null,
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "UrbanBrew",
+      "kind": "job_closed",
+      "label": "Job closed",
+      "severity": "low",
+      "summary": "Closed a job listing: Customer Support Associate (Remote)",
+      "urls": [
+        "https://urbanbrew.example/careers"
+      ],
+      "page_kinds": [
+        "careers"
+      ],
+      "old": "Customer Support Associate (Remote)",
+      "new": null,
+      "pct": null,
+      "detail": {}
+    },
+    {
+      "competitor": "NovaKitchen",
+      "kind": "copy_change",
+      "label": "Copy change",
+      "severity": "low",
+      "summary": "Reworded the page: “Now with same-week delivery in 12 cities.”",
+      "urls": [
+        "https://novakitchen.example/"
+      ],
+      "page_kinds": [
+        "home"
+      ],
+      "old": null,
+      "new": null,
+      "pct": null,
+      "detail": {
+        "added": [
+          "Now with same-week delivery in 12 cities."
+        ],
+        "removed": []
+      }
+    }
+  ],
+  "skipped": [
+    {
+      "competitor": "UrbanBrew",
+      "url": "https://urbanbrew.example/wholesale-prices",
+      "reason": "robots",
+      "message": "robots.txt on urbanbrew.example asks bots not to read /wholesale-prices"
+    },
+    {
+      "competitor": "UrbanBrew",
+      "url": "https://urbanbrew.example/offers",
+      "reason": "challenge",
+      "message": "https://urbanbrew.example/offers showed a bot check, so it was skipped"
+    }
+  ],
+  "pages_read": 8
+}

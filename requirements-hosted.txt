@@ -1,0 +1,2 @@
+# Only needed when CS_DATABASE_URL points at Postgres (for example Supabase).
+psycopg[binary]==3.2.13

@@ -1,0 +1,56 @@
+name: Weekly competitor reports
+
+on:
+  schedule:
+    # Mondays 01:30 UTC = 07:00 IST. GitHub may start scheduled runs some minutes late.
+    - cron: "30 1 * * 1"
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "Email the reports (needs CS_SEND_ENABLED=1 in repository variables)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-reports
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m unittest discover -s tests -t .
+
+  run:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements-hosted.txt
+      - name: Read pages and build reports
+        env:
+          CS_DATABASE_URL: ${{ secrets.CS_DATABASE_URL }}
+          CS_RESEND_API_KEY: ${{ secrets.CS_RESEND_API_KEY }}
+          CS_MAIL_FROM: ${{ vars.CS_MAIL_FROM }}
+          CS_SEND_ENABLED: ${{ vars.CS_SEND_ENABLED }}
+          CS_SEND_ONLY_TO: ${{ vars.CS_SEND_ONLY_TO }}
+        run: |
+          SEND=""
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send }}" = "true" ]; then SEND="--send"; fi
+          python -m competitorspy run-all --clients-dir clients-live --live $SEND --as-of "$(TZ=Asia/Kolkata date +%Y-%m-%dT%H:%M)"
+      - name: Keep the reports for 30 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-${{ github.run_id }}
+          path: output/
+          retention-days: 30
