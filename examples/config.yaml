@@ -1,0 +1,43 @@
+# competitorspy example configuration.
+# All companies are invented and every URL points at the local fixture servers
+# started by scripts/demo.py (127.0.0.1 only). Replace with your own competitors' public pages.
+
+settings:
+  user_agent: competitorspy/1.0      # must start with "competitorspy/"; no personal info allowed
+  rate_limit_seconds: 0.5            # minimum gap between requests to the same host (robots Crawl-delay wins if larger)
+  timeout_seconds: 10
+  max_bytes: 2000000
+  db_path: .demo-data/competitorspy.db
+  report_dir: .demo-data/reports
+  ignore_patterns:                   # added on top of the built-in timestamp/CSRF/session/request-id patterns
+    - '(?i)\bbuild [0-9a-f]{6,}\b'
+
+competitors:
+  - name: Bramblecloud
+    base_url: http://127.0.0.1:8101
+    pages:
+      - {path: /, type: homepage}
+      - {path: /pricing.html, type: pricing, item_selector: .plan}
+      - {path: /careers.html, type: careers}
+      - {path: /blog.html, type: blog}
+      - {path: /internal/roadmap.html, type: other, label: Roadmap}   # disallowed by robots.txt -> skipped
+      - {path: /gone.html, type: other, label: Old landing page}       # 404 -> reported as an error
+
+  - name: Quillstack
+    base_url: http://127.0.0.1:8102
+    pages:
+      - {path: /, type: homepage}
+      - {path: /products.html, type: product, selector: main}
+      - {path: /pricing.html, type: pricing}
+      - {path: /pricing-beta.html, type: pricing, label: Beta pricing}  # disallowed by robots.txt
+      - {path: /careers.html, type: careers}
+
+  - name: Ferntide Labs
+    base_url: http://127.0.0.1:8103
+    ignore_patterns:
+      - '[\d,]+ visitors online now'
+    pages:
+      - {path: /, type: homepage}
+      - {path: /pricing.html, type: pricing}
+      - {path: /careers/, type: careers}                                # disallowed by robots.txt
+      - {path: /blog.html, type: blog}
