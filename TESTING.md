@@ -163,3 +163,9 @@ server jitter with connection setup on a loaded machine. The 2026-12-27 workarou
 `test_rate_limit_spaces_requests_per_host` and `test_crawl_delay_from_robots_is_honoured`)
 were moved to a fake clock instead, so they check exact spacing with no tolerance and no real
 sleeping.
+
+## Run on Linux with packages installed (2026-12-29)
+
+Node 24.24, Python 3.13, on a cloud machine with each project's listed packages installed.
+
+`PYTHONPATH=src python3 -m pytest -q`: 129 passed.
