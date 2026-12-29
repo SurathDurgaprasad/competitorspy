@@ -95,3 +95,17 @@ def test_byok_key_handling_in_the_browser_script():
     key_input = re.search(r'<input id="apiKey"[^>]*>', html).group(0)
     assert 'type="password"' in key_input and "value=" not in key_input
     assert re.search(r'<input type="checkbox" id="remember">', html)  # unticked by default
+
+
+def test_pages_workflow_publishes_demo_only_when_public():
+    wf = _workflow("pages.yml")
+    on = wf.get("on", wf.get(True))
+    assert on["push"]["branches"] == ["main"] and "workflow_dispatch" in on
+    assert wf["permissions"] == {"pages": "write", "id-token": "write", "contents": "read"}
+    job = wf["jobs"]["deploy"]
+    assert job["if"] == "${{ !github.event.repository.private }}"
+    uses = [s.get("uses", "") for s in job["steps"]]
+    for action in ("actions/configure-pages@v5", "actions/upload-pages-artifact@v3", "actions/deploy-pages@v4"):
+        assert action in uses
+    upload = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/upload-pages-artifact"))
+    assert upload["with"]["path"] == "demo"
