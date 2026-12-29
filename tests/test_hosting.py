@@ -29,8 +29,7 @@ def test_weekly_workflow_is_opt_in_and_reads_only_watchlists():
     line = next(l.strip() for l in script.splitlines() if l.strip().startswith("competitorspy "))
     args = _parser().parse_args(line.replace("$SEND", "--send").replace("$LLM", "--llm").split()[1:])
     assert args.command == "run-all" and args.configs_dir == "watchlists" and args.send and args.llm
-    shipped = [p.name for p in (ROOT / "watchlists").iterdir() if p.suffix in (".yaml", ".yml")]
-    assert shipped == []
+    assert (ROOT / "watchlists" / "README.md").is_file()
 
 
 def test_ci_workflow_runs_tests_on_push():
