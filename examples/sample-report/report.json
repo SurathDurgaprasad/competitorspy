@@ -1,0 +1,478 @@
+{
+  "tool": "competitorspy 1.0.0",
+  "week": "2026-W52",
+  "previous_week": "2026-W51",
+  "generated_at": "2026-12-27T06:19:12Z",
+  "summary_source": "deterministic",
+  "totals": {
+    "competitors": 3,
+    "pages": 15,
+    "changes": 10,
+    "skipped": 3,
+    "errors": 1
+  },
+  "competitors": [
+    {
+      "name": "Bramblecloud",
+      "score": 100,
+      "level": "high",
+      "summary": "Bramblecloud: 7 changes in 2026-W52 (1× pricing change, 1× new product / plan, 1× headline change, 1× call-to-action change, 1× new job posting, 1× new section, 1× new blog post). Most significant: Starter: $9 → $12, +33.3% (USD); New product / plan: Scale; Headline: “Store everything, safely” → “Storage that scales with you”.",
+      "summary_source": "deterministic",
+      "change_count": 7,
+      "top_changes": [
+        {
+          "kind": "pricing_change",
+          "title": "Starter: $9 → $12",
+          "item": "Starter",
+          "old": "$9",
+          "new": "$12",
+          "detail": "+33.3% (USD)",
+          "score": 83,
+          "label": "Pricing change",
+          "page_url": "http://127.0.0.1:8101/pricing.html",
+          "page_type": "pricing"
+        },
+        {
+          "kind": "new_product",
+          "title": "New product / plan: Scale",
+          "item": "Scale",
+          "old": null,
+          "new": "Scale",
+          "detail": "price: $79",
+          "score": 55,
+          "label": "New product / plan",
+          "page_url": "http://127.0.0.1:8101/pricing.html",
+          "page_type": "pricing"
+        },
+        {
+          "kind": "headline_change",
+          "title": "Headline: “Store everything, safely” → “Storage that scales with you”",
+          "item": null,
+          "old": "Store everything, safely",
+          "new": "Storage that scales with you",
+          "detail": "",
+          "score": 35,
+          "label": "Headline change",
+          "page_url": "http://127.0.0.1:8101/",
+          "page_type": "homepage"
+        },
+        {
+          "kind": "cta_change",
+          "title": "CTA: “Start free trial” → “Get started free”",
+          "item": null,
+          "old": "Start free trial",
+          "new": "Get started free",
+          "detail": "",
+          "score": 30,
+          "label": "Call-to-action change",
+          "page_url": "http://127.0.0.1:8101/",
+          "page_type": "homepage"
+        },
+        {
+          "kind": "new_section",
+          "title": "New section: Edge caching",
+          "item": "Edge caching",
+          "old": null,
+          "new": "Edge caching",
+          "detail": "Serve files from 40 regions with automatic caching.",
+          "score": 25,
+          "label": "New section",
+          "page_url": "http://127.0.0.1:8101/",
+          "page_type": "homepage"
+        }
+      ],
+      "pages": [
+        {
+          "url": "http://127.0.0.1:8101/",
+          "type": "homepage",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:05Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "headline_change",
+              "title": "Headline: “Store everything, safely” → “Storage that scales with you”",
+              "item": null,
+              "old": "Store everything, safely",
+              "new": "Storage that scales with you",
+              "detail": "",
+              "score": 35,
+              "label": "Headline change",
+              "page_url": "http://127.0.0.1:8101/",
+              "page_type": "homepage"
+            },
+            {
+              "kind": "cta_change",
+              "title": "CTA: “Start free trial” → “Get started free”",
+              "item": null,
+              "old": "Start free trial",
+              "new": "Get started free",
+              "detail": "",
+              "score": 30,
+              "label": "Call-to-action change",
+              "page_url": "http://127.0.0.1:8101/",
+              "page_type": "homepage"
+            },
+            {
+              "kind": "new_section",
+              "title": "New section: Edge caching",
+              "item": "Edge caching",
+              "old": null,
+              "new": "Edge caching",
+              "detail": "Serve files from 40 regions with automatic caching.",
+              "score": 25,
+              "label": "New section",
+              "page_url": "http://127.0.0.1:8101/",
+              "page_type": "homepage"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8101/pricing.html",
+          "type": "pricing",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:06Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "pricing_change",
+              "title": "Starter: $9 → $12",
+              "item": "Starter",
+              "old": "$9",
+              "new": "$12",
+              "detail": "+33.3% (USD)",
+              "score": 83,
+              "label": "Pricing change",
+              "page_url": "http://127.0.0.1:8101/pricing.html",
+              "page_type": "pricing"
+            },
+            {
+              "kind": "new_product",
+              "title": "New product / plan: Scale",
+              "item": "Scale",
+              "old": null,
+              "new": "Scale",
+              "detail": "price: $79",
+              "score": 55,
+              "label": "New product / plan",
+              "page_url": "http://127.0.0.1:8101/pricing.html",
+              "page_type": "pricing"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8101/careers.html",
+          "type": "careers",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:06Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "new_job",
+              "title": "New job posting: Senior Site Reliability Engineer",
+              "item": "Senior Site Reliability Engineer",
+              "old": null,
+              "new": "Senior Site Reliability Engineer",
+              "detail": "Remote (EU) - Infrastructure",
+              "score": 25,
+              "label": "New job posting",
+              "page_url": "http://127.0.0.1:8101/careers.html",
+              "page_type": "careers"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8101/blog.html",
+          "type": "blog",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:07Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "new_blog_post",
+              "title": "New blog post: Introducing the Scale plan",
+              "item": "Introducing the Scale plan",
+              "old": null,
+              "new": "Introducing the Scale plan",
+              "detail": "December 18, 2026 / Our new plan for growing teams.",
+              "score": 15,
+              "label": "New blog post",
+              "page_url": "http://127.0.0.1:8101/blog.html",
+              "page_type": "blog"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8101/internal/roadmap.html",
+          "type": "other",
+          "label": "Roadmap",
+          "status": "skipped",
+          "http_status": null,
+          "message": "skipped: disallowed by robots.txt",
+          "fetched_at": "2026-12-27T06:19:07Z",
+          "baseline": false,
+          "previous_week": null,
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8101/gone.html",
+          "type": "other",
+          "label": "Old landing page",
+          "status": "error",
+          "http_status": 404,
+          "message": "HTTP 404",
+          "fetched_at": "2026-12-27T06:19:07Z",
+          "baseline": false,
+          "previous_week": null,
+          "changes": []
+        }
+      ]
+    },
+    {
+      "name": "Quillstack",
+      "score": 86,
+      "level": "high",
+      "summary": "Quillstack: 3 changes in 2026-W52 (1× pricing change, 1× removed product / plan, 1× new product / plan). Most significant: Pro: €40 → €35, -12.5% (EUR); Removed product / plan: Quill Archive; New product / plan: Quill AI Assist.",
+      "summary_source": "deterministic",
+      "change_count": 3,
+      "top_changes": [
+        {
+          "kind": "pricing_change",
+          "title": "Pro: €40 → €35",
+          "item": "Pro",
+          "old": "€40",
+          "new": "€35",
+          "detail": "-12.5% (EUR)",
+          "score": 62,
+          "label": "Pricing change",
+          "page_url": "http://127.0.0.1:8102/pricing.html",
+          "page_type": "pricing"
+        },
+        {
+          "kind": "removed_product",
+          "title": "Removed product / plan: Quill Archive",
+          "item": "Quill Archive",
+          "old": "Quill Archive",
+          "new": null,
+          "detail": "",
+          "score": 50,
+          "label": "Removed product / plan",
+          "page_url": "http://127.0.0.1:8102/products.html",
+          "page_type": "product"
+        },
+        {
+          "kind": "new_product",
+          "title": "New product / plan: Quill AI Assist",
+          "item": "Quill AI Assist",
+          "old": null,
+          "new": "Quill AI Assist",
+          "detail": "Drafting help that cites your own documents.",
+          "score": 45,
+          "label": "New product / plan",
+          "page_url": "http://127.0.0.1:8102/products.html",
+          "page_type": "product"
+        }
+      ],
+      "pages": [
+        {
+          "url": "http://127.0.0.1:8102/",
+          "type": "homepage",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:08Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8102/products.html",
+          "type": "product",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:09Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "removed_product",
+              "title": "Removed product / plan: Quill Archive",
+              "item": "Quill Archive",
+              "old": "Quill Archive",
+              "new": null,
+              "detail": "",
+              "score": 50,
+              "label": "Removed product / plan",
+              "page_url": "http://127.0.0.1:8102/products.html",
+              "page_type": "product"
+            },
+            {
+              "kind": "new_product",
+              "title": "New product / plan: Quill AI Assist",
+              "item": "Quill AI Assist",
+              "old": null,
+              "new": "Quill AI Assist",
+              "detail": "Drafting help that cites your own documents.",
+              "score": 45,
+              "label": "New product / plan",
+              "page_url": "http://127.0.0.1:8102/products.html",
+              "page_type": "product"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8102/pricing.html",
+          "type": "pricing",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:09Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": [
+            {
+              "kind": "pricing_change",
+              "title": "Pro: €40 → €35",
+              "item": "Pro",
+              "old": "€40",
+              "new": "€35",
+              "detail": "-12.5% (EUR)",
+              "score": 62,
+              "label": "Pricing change",
+              "page_url": "http://127.0.0.1:8102/pricing.html",
+              "page_type": "pricing"
+            }
+          ]
+        },
+        {
+          "url": "http://127.0.0.1:8102/pricing-beta.html",
+          "type": "pricing",
+          "label": "Beta pricing",
+          "status": "skipped",
+          "http_status": null,
+          "message": "skipped: disallowed by robots.txt",
+          "fetched_at": "2026-12-27T06:19:09Z",
+          "baseline": false,
+          "previous_week": null,
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8102/careers.html",
+          "type": "careers",
+          "label": null,
+          "status": "not_modified",
+          "http_status": 304,
+          "message": "not modified (conditional GET)",
+          "fetched_at": "2026-12-27T06:19:10Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "name": "Ferntide Labs",
+      "score": 0,
+      "level": "none",
+      "summary": "No meaningful changes detected for Ferntide Labs in 2026-W52.",
+      "summary_source": "deterministic",
+      "change_count": 0,
+      "top_changes": [],
+      "pages": [
+        {
+          "url": "http://127.0.0.1:8103/",
+          "type": "homepage",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:10Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8103/pricing.html",
+          "type": "pricing",
+          "label": null,
+          "status": "ok",
+          "http_status": 200,
+          "message": "",
+          "fetched_at": "2026-12-27T06:19:11Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8103/careers/",
+          "type": "careers",
+          "label": null,
+          "status": "skipped",
+          "http_status": null,
+          "message": "skipped: disallowed by robots.txt",
+          "fetched_at": "2026-12-27T06:19:11Z",
+          "baseline": false,
+          "previous_week": null,
+          "changes": []
+        },
+        {
+          "url": "http://127.0.0.1:8103/blog.html",
+          "type": "blog",
+          "label": null,
+          "status": "not_modified",
+          "http_status": 304,
+          "message": "not modified (conditional GET)",
+          "fetched_at": "2026-12-27T06:19:11Z",
+          "baseline": false,
+          "previous_week": "2026-W51",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "competitor": "Bramblecloud",
+      "url": "http://127.0.0.1:8101/internal/roadmap.html",
+      "message": "skipped: disallowed by robots.txt"
+    },
+    {
+      "competitor": "Quillstack",
+      "url": "http://127.0.0.1:8102/pricing-beta.html",
+      "message": "skipped: disallowed by robots.txt"
+    },
+    {
+      "competitor": "Ferntide Labs",
+      "url": "http://127.0.0.1:8103/careers/",
+      "message": "skipped: disallowed by robots.txt"
+    }
+  ],
+  "errors": [
+    {
+      "competitor": "Bramblecloud",
+      "url": "http://127.0.0.1:8101/gone.html",
+      "http_status": 404,
+      "message": "HTTP 404"
+    }
+  ]
+}

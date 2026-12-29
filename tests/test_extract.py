@@ -1,89 +1,117 @@
-import unittest
-from competitorspy.extract import extract_page, parse_price
+from pathlib import Path
 
-PRICING_HTML = """<html><head><title>Plans | NovaKitchen</title>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"AirFry Pro 5L","sku":"AF-5","offers":{"@type":"Offer","price":"6499","priceCurrency":"INR"}}</script>
-</head><body><nav><a href="/">Home</a><a href="/products">Products</a></nav>
-<div class="product-card" data-sku="MX-1"><h3>Mixer Grinder 750W</h3><span class="price">₹3,299</span></div>
-<div class="product-card" data-sku="KT-2"><h3>Electric Kettle 1.5L</h3><p>Now <span class="price">Rs. 1,199</span> <s>₹1,499</s></p></div>
-<div class="banner">Diwali Sale: flat 20% off on all kettles! Use code DIWALI20</div>
-<script>var x = "₹99999";</script>
-</body></html>"""
+from competitorspy.extract import DEFAULT_IGNORE_PATTERNS, extract_page, find_prices
 
-CAREERS_HTML = """<html><body><h1>Careers</h1>
-<ul class="jobs"><li class="job"><h3>Senior Product Designer</h3><span>Bengaluru</span></li>
-<li class="job"><h3>Field Sales Executive</h3><span>Hyderabad</span></li></ul></body></html>"""
+FIX = Path(__file__).resolve().parent.parent / "fixtures" / "sites"
 
 
-class ParsePriceTest(unittest.TestCase):
-    def test_rupee_symbol_with_commas(self):
-        self.assertEqual(parse_price("₹3,299"), ("INR", 3299.0))
-
-    def test_rs_prefix(self):
-        self.assertEqual(parse_price("Rs. 1,199"), ("INR", 1199.0))
-
-    def test_dollar(self):
-        self.assertEqual(parse_price("$49.99/mo"), ("USD", 49.99))
-
-    def test_no_price(self):
-        self.assertIsNone(parse_price("Free shipping"))
+def read(site, week, name):
+    return (FIX / site / f"week{week}" / name).read_text(encoding="utf-8")
 
 
-class ExtractPageTest(unittest.TestCase):
-    def setUp(self):
-        self.page = extract_page(PRICING_HTML, url="https://novakitchen.example/pricing")
-
-    def test_title(self):
-        self.assertEqual(self.page.title, "Plans | NovaKitchen")
-
-    def test_products_from_json_ld_and_cards(self):
-        names = {p.name: p for p in self.page.products}
-        self.assertEqual(set(names), {"AirFry Pro 5L", "Mixer Grinder 750W", "Electric Kettle 1.5L"})
-        self.assertEqual(names["AirFry Pro 5L"].price, 6499.0)
-        self.assertEqual(names["Mixer Grinder 750W"].price, 3299.0)
-
-    def test_card_uses_first_price_not_struck_price(self):
-        kettle = [p for p in self.page.products if p.name == "Electric Kettle 1.5L"][0]
-        self.assertEqual(kettle.price, 1199.0)
-        self.assertEqual(kettle.was_price, 1499.0)
-
-    def test_product_key_prefers_sku(self):
-        keys = {p.key for p in self.page.products}
-        self.assertIn("MX-1", keys)
-        self.assertIn("AF-5", keys)
-
-    def test_promotions_found(self):
-        self.assertEqual(len(self.page.promotions), 1)
-        self.assertIn("20% off", self.page.promotions[0])
-
-    def test_script_text_ignored(self):
-        self.assertNotIn("99999", self.page.text)
-
-    def test_layout_fingerprint_is_stable_across_text_edits(self):
-        other = extract_page(PRICING_HTML.replace("Mixer Grinder", "Mixer Grinder Plus"), url="x")
-        self.assertEqual(self.page.layout_signature, other.layout_signature)
-
-    def test_layout_fingerprint_changes_on_redesign(self):
-        redesigned = PRICING_HTML.replace('<div class="product-card"', '<article class="tile grid-item"')
-        redesigned = redesigned.replace("</div>\n<div class=\"product-card\"", "</article>\n<article class=\"tile grid-item\"")
-        other = extract_page(redesigned, url="x")
-        self.assertNotEqual(self.page.layout_signature, other.layout_signature)
+# ---------- prices ----------
+def test_find_prices_symbol_prefix_usd():
+    prices = find_prices("Starter $9/month, Team $1,299.50 per year")
+    assert [(p.currency, p.amount) for p in prices] == [("USD", 9.0), ("USD", 1299.5)]
 
 
-class JobsExtractTest(unittest.TestCase):
-    def test_jobs_listed(self):
-        page = extract_page(CAREERS_HTML, url="https://novakitchen.example/careers")
-        self.assertEqual([j.title for j in page.jobs], ["Senior Product Designer", "Field Sales Executive"])
-        self.assertEqual(page.jobs[0].location, "Bengaluru")
+def test_find_prices_euro_and_code_forms():
+    prices = find_prices("€15 per month or EUR 90 per month or 40 GBP")
+    assert [(p.currency, p.amount) for p in prices] == [("EUR", 15.0), ("EUR", 90.0), ("GBP", 40.0)]
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_find_prices_ignores_plain_numbers():
+    assert find_prices("1,284 visitors online, 40 regions, 90 days") == []
 
 
-class TextLinesTest(unittest.TestCase):
-    def test_text_has_one_line_per_block_and_skips_nav_and_footer(self):
-        html = ("<body><header><nav><a>Home</a><a>Shop</a></nav></header><h1>Hello</h1>"
-                "<p>First para.</p><div><p>Second para.</p></div><footer><p>© 2026</p></footer></body>")
-        page = extract_page(html, url="x")
-        self.assertEqual(page.text.splitlines(), ["Hello", "First para.", "Second para."])
+def test_price_display_keeps_original_text():
+    (p,) = find_prices("only £49 today")
+    assert p.display == "£49"
+
+
+# ---------- extraction ----------
+def test_strips_nav_footer_scripts_and_hidden_inputs():
+    page = extract_page(read("bramblecloud", 1, "index.html"), page_type="homepage")
+    text = "\n".join(page.lines)
+    assert "Log in" not in text          # nav
+    assert "Privacy" not in text         # footer
+    assert "analytics" not in text       # script
+    assert "f3a9c1d7e2b8" not in text    # csrf hidden input / meta
+    assert "Bramblecloud keeps your team's files in sync across every device." in text
+
+
+def test_volatile_timestamps_and_request_ids_are_removed():
+    page = extract_page(read("bramblecloud", 1, "index.html"), page_type="homepage")
+    text = "\n".join(page.lines)
+    assert "2026-12-14" not in text
+    assert "req_b11a" not in text
+
+
+def test_extra_ignore_pattern_removes_text():
+    html = "<main><p>1,284 visitors online now</p><p>Keep me</p></main>"
+    page = extract_page(html, page_type="homepage",
+                        ignore_patterns=DEFAULT_IGNORE_PATTERNS + [r"[\d,]+ visitors online now"])
+    assert page.lines == ["Keep me"]
+
+
+def test_whitespace_is_normalised():
+    page = extract_page("<main><p>  Hello \n\n   world\t !  </p></main>", page_type="homepage")
+    assert page.lines == ["Hello world !"]
+
+
+def test_pricing_page_items_have_names_and_prices():
+    page = extract_page(read("bramblecloud", 1, "pricing.html"), page_type="pricing")
+    names = [i.name for i in page.items]
+    assert names == ["Starter", "Team", "Enterprise"]
+    assert [p.display for p in page.items[0].prices] == ["$9"]
+    assert page.items[2].prices == []
+
+
+def test_headlines_and_ctas_detected():
+    page = extract_page(read("bramblecloud", 1, "index.html"), page_type="homepage")
+    assert "Store everything, safely" in page.headlines
+    assert "Start free trial" in page.ctas
+    assert "Book a demo" in page.ctas
+
+
+def test_careers_and_blog_items():
+    jobs = extract_page(read("bramblecloud", 2, "careers.html"), page_type="careers")
+    assert [i.name for i in jobs.items] == ["Backend Engineer", "Product Designer",
+                                             "Senior Site Reliability Engineer"]
+    blog = extract_page(read("bramblecloud", 2, "blog.html"), page_type="blog")
+    assert blog.items[0].name == "Introducing the Scale plan"
+
+
+def test_css_selector_restricts_tracking():
+    html = "<main><div id='a'><h2>Tracked</h2></div><div id='b'><h2>Ignored</h2></div></main>"
+    page = extract_page(html, page_type="homepage", selectors=["#a"])
+    assert page.headlines == ["Tracked"]
+    assert "Ignored" not in page.lines
+
+
+def test_custom_item_selector():
+    html = "<main><div class='tier'><h4>Gold</h4><span>$5</span></div></main>"
+    page = extract_page(html, page_type="pricing", item_selector=".tier")
+    assert page.items[0].name == "Gold"
+
+
+def test_exclude_selectors():
+    html = "<main><div class='promo'>Flash sale!</div><p>Real content</p></main>"
+    page = extract_page(html, page_type="homepage", exclude_selectors=[".promo"])
+    assert page.lines == ["Real content"]
+
+
+def test_round_trip_dict():
+    page = extract_page(read("quillstack", 1, "pricing.html"), page_type="pricing")
+    from competitorspy.extract import PageContent
+    again = PageContent.from_dict(page.to_dict())
+    assert again == page
+
+
+def test_noise_only_change_gives_identical_content():
+    a = extract_page(read("ferntide", 1, "index.html"), page_type="homepage",
+                     ignore_patterns=DEFAULT_IGNORE_PATTERNS + [r"[\d,]+ visitors online now"])
+    b = extract_page(read("ferntide", 2, "index.html"), page_type="homepage",
+                     ignore_patterns=DEFAULT_IGNORE_PATTERNS + [r"[\d,]+ visitors online now"])
+    assert a == b
+    assert a.content_hash() == b.content_hash()

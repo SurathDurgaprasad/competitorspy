@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor changes, {{ r.week }}</title>
+<style>
+  :root {
+    --paper: #eef1f5;
+    --surface: #ffffff;
+    --ink: #1d2433;
+    --muted: #5d6779;
+    --rule: #cfd5df;
+    --change: #3b5bdb;
+    --added: #1f6f5c;
+    --removed: #a23b48;
+    --caution: #8a6a12;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 16px/1.55 var(--sans); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  a { color: var(--change); text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--change); outline-offset: 2px; border-radius: 2px; }
+
+  /* Masthead: the week is the headline */
+  .masthead { border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+  .masthead h1 { font: 600 clamp(2.2rem, 5vw, 3.4rem)/1.05 var(--serif); margin: 0 0 .75rem; letter-spacing: -.01em; }
+  .masthead .overview { font-size: 1.15rem; max-width: 46rem; margin: 0 0 .5rem; }
+  .masthead .meta { color: var(--muted); font-size: .9rem; margin: 0; }
+
+  /* Competitor block: left rule weight encodes significance */
+  .competitor { background: var(--surface); border-left: 4px solid var(--rule); padding: 1.5rem 1.75rem; margin: 0 0 1.75rem; }
+  .competitor.level-low { border-left-color: #9aa8c7; }
+  .competitor.level-medium { border-left: 8px solid #6f86d6; }
+  .competitor.level-high { border-left: 12px solid var(--change); }
+  .competitor header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; }
+  .competitor h2 { font: 600 1.75rem/1.2 var(--serif); margin: 0; }
+  .meter { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .95rem; }
+  .meter .bar { width: 9rem; height: .5rem; background: var(--paper); border-radius: 1rem; overflow: hidden; }
+  .meter .fill { display: block; height: 100%; background: var(--change); }
+  .meter strong { color: var(--ink); }
+  .summary { max-width: 44rem; margin: .75rem 0 1.25rem; }
+  .summary-source { color: var(--muted); font-size: .85rem; }
+
+  .page { margin-top: 1.25rem; }
+  .page h3 { font: 600 1rem/1.4 var(--sans); margin: 0 0 .4rem; }
+  .page h3 a { color: var(--muted); font-weight: 400; word-break: break-all; }
+  ul.changes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  ul.changes li { display: grid; grid-template-columns: 11rem 1fr 3rem; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .kind { color: var(--muted); font-size: .9rem; }
+  .kind.k-pricing_change { color: var(--change); font-weight: 600; }
+  .kind.k-new_product, .kind.k-new_job, .kind.k-new_blog_post, .kind.k-new_section { color: var(--added); }
+  .kind.k-removed_product, .kind.k-removed_job, .kind.k-removed_blog_post, .kind.k-removed_section { color: var(--removed); }
+  .score { text-align: right; color: var(--muted); }
+  .what { min-width: 0; }
+  .diff { font-size: 1.05rem; }
+  .diff del { color: var(--removed); text-decoration-thickness: 2px; }
+  .diff ins { color: var(--added); text-decoration: none; font-weight: 600; }
+  .diff .price { font-size: 1.35rem; }
+  .detail { color: var(--muted); font-size: .9rem; }
+  details pre { white-space: pre-wrap; font: .85rem/1.5 var(--sans); margin: .4rem 0 0; color: var(--muted); }
+  .quiet { color: var(--muted); font-size: .9rem; margin: 1rem 0 0; }
+
+  /* Not-checked table */
+  section.unchecked { margin-top: 3rem; }
+  section.unchecked h2 { font: 600 1.5rem/1.2 var(--serif); margin: 0 0 .5rem; }
+  section.unchecked p { color: var(--muted); margin: 0 0 1rem; max-width: 44rem; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; font-size: .9rem; }
+  td.url { word-break: break-all; }
+  td.reason-skipped { color: var(--caution); }
+  td.reason-error { color: var(--removed); }
+  footer.colophon { color: var(--muted); font-size: .85rem; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 2rem 1rem 3rem; }
+    .competitor { padding: 1.25rem 1rem; }
+    ul.changes li { grid-template-columns: 1fr auto; }
+    ul.changes .kind { grid-column: 1 / -1; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    td { border: 0; padding: .2rem .75rem; }
+    tr { border-bottom: 1px solid var(--rule); padding: .5rem 0; }
+  }
+  @media print {
+    html { background: #fff; }
+    .competitor { break-inside: avoid; border-left-color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Competitor changes, {{ r.week }}</h1>
+    <p class="overview">
+      {% if r.previous_week %}
+      {{ r.totals.changes }} change{{ '' if r.totals.changes == 1 else 's' }} across {{ r.totals.competitors }} competitors since {{ r.previous_week }}.
+      {% else %}
+      First snapshot of {{ r.totals.competitors }} competitors. Changes will appear from next week's run.
+      {% endif %}
+      {% if r.totals.skipped or r.totals.errors %}
+      {{ r.totals.skipped }} page{{ '' if r.totals.skipped == 1 else 's' }} skipped and {{ r.totals.errors }} could not be fetched; see the list at the end.
+      {% endif %}
+    </p>
+    <p class="meta">Generated {{ r.generated_at }} by {{ r.tool }}. {{ r.totals.pages }} pages watched. Summaries: {{ r.summary_source }}.</p>
+  </header>
+
+  <main>
+  {% for c in r.competitors %}
+    <article class="competitor level-{{ c.level }}" aria-labelledby="c{{ loop.index }}">
+      <header>
+        <h2 id="c{{ loop.index }}">{{ c.name }}</h2>
+        <div class="meter" title="Significance score {{ c.score }} of 100">
+          <span class="bar" aria-hidden="true"><span class="fill" style="width: {{ c.score }}%"></span></span>
+          <span><strong>{{ c.score }}</strong>/100, {{ c.level if c.level != 'none' else 'no change' }}</span>
+        </div>
+      </header>
+      <p class="summary">{{ c.summary }}{% if c.summary_source != 'deterministic' %} <span class="summary-source">({{ c.summary_source }})</span>{% endif %}</p>
+
+      {% for p in c.pages if p.changes %}
+      <section class="page">
+        <h3>{{ (p.label or p.type) | capitalize }} <a href="{{ p.url }}">{{ p.url }}</a></h3>
+        <ul class="changes">
+        {% for ch in p.changes %}
+          <li>
+            <span class="kind k-{{ ch.kind }}">{{ ch.label }}</span>
+            <div class="what">
+              {% if ch.kind == 'pricing_change' %}
+                <div class="diff">{% if ch.item %}{{ ch.item }}: {% endif %}<del class="price">{{ ch.old }}</del> → <ins class="price">{{ ch.new }}</ins></div>
+                <div class="detail">{{ ch.detail }}</div>
+              {% elif ch.kind in ('headline_change', 'cta_change') %}
+                <div class="diff">
+                  {% if ch.old %}<del>{{ ch.old }}</del>{% endif %}
+                  {% if ch.old and ch.new %} → {% endif %}
+                  {% if ch.new %}<ins>{{ ch.new }}</ins>{% endif %}
+                </div>
+              {% elif ch.kind.startswith('new_') %}
+                <div class="diff"><ins>{{ ch.item }}</ins></div>
+                {% if ch.detail %}<div class="detail">{{ ch.detail }}</div>{% endif %}
+              {% elif ch.kind.startswith('removed_') %}
+                <div class="diff"><del>{{ ch.item }}</del></div>
+              {% else %}
+                <div>{{ ch.title }}</div>
+                {% if ch.detail %}<details><summary>Show lines</summary><pre>{{ ch.detail }}</pre></details>{% endif %}
+              {% endif %}
+            </div>
+            <span class="score" title="Significance of this change">{{ ch.score }}</span>
+          </li>
+        {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+
+      {% set quiet = c.pages | rejectattr('changes') | selectattr('status', 'in', ['ok', 'not_modified']) | list %}
+      {% if quiet %}
+      <p class="quiet">No changes on:
+        {% for p in quiet %}<a href="{{ p.url }}">{{ p.url }}</a> ({{ p | page_state }}){{ ', ' if not loop.last else '.' }}{% endfor %}
+      </p>
+      {% endif %}
+    </article>
+  {% endfor %}
+  </main>
+
+  <section class="unchecked" aria-labelledby="unchecked">
+    <h2 id="unchecked">Pages not checked this week</h2>
+    {% if r.skipped or r.errors %}
+    <p>Skipped pages are ones the site's robots.txt asks crawlers to avoid; competitorspy never fetches them. Errors are pages that failed to load; they will be retried next run.</p>
+    <table>
+      <thead><tr><th scope="col">Competitor</th><th scope="col">Page</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+      {% for s in r.skipped %}
+        <tr><td>{{ s.competitor }}</td><td class="url">{{ s.url }}</td><td class="reason-skipped">{{ s.message }}</td></tr>
+      {% endfor %}
+      {% for e in r.errors %}
+        <tr><td>{{ e.competitor }}</td><td class="url">{{ e.url }}</td><td class="reason-error">{{ e.message }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>Every configured page was fetched.</p>
+    {% endif %}
+  </section>
+
+  <footer class="colophon">
+    competitorspy only reads public pages, follows robots.txt, identifies itself as competitorspy/1.0 and never logs in.
+  </footer>
+</div>
+</body>
+</html>

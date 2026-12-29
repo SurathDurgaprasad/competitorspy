@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CompetitorSpy demo</title>
-<meta name="claude:search" content="A product demo page for CompetitorSpy, a weekly service that reads competitors' public web pages and reports price cuts, new products, offers, new services, job openings and redesigns. It shows a rival's product page marked up in red pen, the plans and prices, how pages are read politely, and a full sample weekly report for a made-up shop. Similar to a competitor price tracker or website change monitor landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
@@ -100,26 +99,26 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
 <div class="wrap hero">
  <div>
   <h1>Every Monday, see what your competitors changed on their websites.</h1>
-  <p class="lede">Add the public pages of up to 25 rivals. CompetitorSpy reads them each week and sends one short report: price cuts, new products, offers, new services, job openings and redesigns, each with a link to the page where it changed.</p>
+  <p class="lede">Add the public pages of up to 25 rivals. CompetitorSpy reads them each week and sends one short report: price moves, new and removed products or plans, reworded headlines and calls to action, new sections, job openings and blog posts, each with a significance score and a link to the page it was seen on.</p>
   <div class="row"><a class="btn main" href="#sample">Read a sample report</a><a class="btn" href="#pricing">See plans</a></div>
   <p class="small" style="margin-top:18px">Plans from ₹999 a month. Public pages only, and every site's robots.txt is followed.</p>
  </div>
 
- <div class="proof" role="img" aria-label="A competitor's product page marked up in red pen: the air fryer price is struck from 6,499 to 5,499 rupees, a new induction cooktop is circled as new, and the New Year sale banner is underlined.">
-  <div class="bar"><i></i><i></i><i></i><span>novakitchen.example/products</span></div>
+ <div class="proof" role="img" aria-label="A competitor's pricing page marked up in red pen: the Starter plan price is struck from 9 to 12 dollars, a new Scale plan is circled as new, and a new Edge caching section is noted.">
+  <div class="bar"><i></i><i></i><i></i><span>bramblecloud.example.com/pricing</span></div>
   <div class="shop">
-   <h4>NovaKitchen products</h4>
-   <div class="banner">New Year Sale: up to 25% off air fryers till 5 January.
-     <span class="ink note" style="right:8px;bottom:-22px">new offer this week</span></div>
+   <h4>Bramblecloud pricing</h4>
+   <div class="banner">New: Edge caching. Serve files from 40 regions with automatic caching.
+     <span class="ink note" style="right:8px;bottom:-22px">new section this week</span></div>
    <div class="items">
-    <div class="item"><div class="ph" aria-hidden="true"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="6" width="30" height="34" rx="9"/><rect x="11" y="22" width="18" height="12" rx="3"/><circle cx="20" cy="14" r="3"/></svg></div><b>AirFry Pro 5L</b>
-      <div class="p"><span class="strike">₹6,499</span> <span class="ink" style="font-size:22px">₹5,499</span></div>
-      <div class="ink" style="font-size:15px;margin-top:2px">15% cut</div></div>
-    <div class="item"><span class="ring"></span><span class="new-tag">new</span><div class="ph" aria-hidden="true"><svg width="52" height="40" viewBox="0 0 52 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="46" height="26" rx="4"/><circle cx="17" cy="21" r="7"/><circle cx="36" cy="21" r="5"/></svg></div><b>Smart Induction Cooktop</b><div class="p">₹3,999</div></div>
-    <div class="item hide-sm"><div class="ph" aria-hidden="true"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 12h18l3 26H7z"/><path d="M28 16c6 0 7 10 1 12"/><path d="M14 8h10"/></svg></div><b>Electric Kettle 1.5L</b><div class="p">₹1,199</div></div>
+    <div class="item"><b>Starter</b><div class="small">100 GB storage</div>
+      <div class="p"><span class="strike">$9</span> <span class="ink" style="font-size:22px">$12</span></div>
+      <div class="ink" style="font-size:15px;margin-top:2px">+33% rise</div></div>
+    <div class="item"><span class="ring"></span><span class="new-tag">new</span><b>Scale</b><div class="small">10 TB storage</div><div class="p">$79</div></div>
+    <div class="item hide-sm"><b>Team</b><div class="small">2 TB storage</div><div class="p">$29</div></div>
    </div>
   </div>
-  <div class="margin-notes ink"><span>Hiring Head of Growth, Mumbai</span><span>Free installation added</span></div>
+  <div class="margin-notes ink"><span>Hiring a Senior SRE, remote (EU)</span><span>Headline reworded</span></div>
  </div>
 </div>
 
@@ -128,20 +127,20 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
  <p>You tell us who to watch. We do the reading and tell you only what changed.</p>
  <div class="steps">
   <div><em>Step 1</em><h3 style="margin:8px 0">Add your rivals</h3><p>Paste the pages that matter: home, products or pricing, careers, news. Up to 15 pages per competitor.</p></div>
-  <div><em>Step 2</em><h3 style="margin:8px 0">We read them weekly</h3><p>Each page is saved and compared with last week. Products and prices are read from the page itself, not guessed.</p></div>
-  <div><em>Step 3</em><h3 style="margin:8px 0">You get one report</h3><p>Monday morning email with what to act on first, what it may mean, and a link to each page.</p></div>
+  <div><em>Step 2</em><h3 style="margin:8px 0">We read them weekly</h3><p>Each page is saved and compared with last week. Prices, plans and products are read from the page itself, not guessed, and timestamps or session tokens do not count as changes.</p></div>
+  <div><em>Step 3</em><h3 style="margin:8px 0">You get one report</h3><p>Monday morning email with the biggest changes first, a significance score per competitor, and a link to each page.</p></div>
  </div>
 </div></section>
 
 <section id="watch"><div class="wrap">
  <h2>What it notices</h2>
- <p>Examples below are from the sample report, which compares two weeks of two made-up rivals.</p>
+ <p>Examples below are from the sample report, which compares two weeks of three made-up rivals.</p>
  <div class="kinds" id="kinds"></div>
 </div></section>
 
 <section id="sample"><div class="wrap">
  <h2>Sample weekly report</h2>
- <p>This is the email a client gets. Kaveri Home Appliances, NovaKitchen and UrbanBrew are invented businesses on test sites. Two pages were skipped on purpose, to show how a robots.txt rule and a bot check are handled.</p>
+ <p>This is the report a client gets. Bramblecloud, Quillstack and Ferntide Labs are invented businesses on local test sites. Three pages were skipped on purpose to show a robots.txt rule being followed, and one page that no longer exists is listed as an error. Ferntide only changed timestamps and tokens, so it reports nothing.</p>
  <div class="report-frame"><iframe src="report.html" title="Sample CompetitorSpy weekly report" loading="lazy"></iframe></div>
  <p class="small" style="margin-top:10px"><a href="report.html">Open the report on its own</a></p>
 </div></section>
@@ -159,7 +158,7 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
   <p><b>Public pages only.</b> We never sign in, and a page that asks for a password is skipped.</p>
   <p><b>robots.txt comes first.</b> If a site asks bots to stay away from a page, we do, and the report says so.</p>
   <p><b>No getting past bot checks.</b> A CAPTCHA or "verify you are human" page ends the visit to that page.</p>
-  <p><b>Slow and named.</b> At least 10 seconds between visits to a site, longer if it asks, under a bot name it can identify.</p>
+  <p><b>Slow and named.</b> Ten seconds or more between visits to a site, longer if its robots.txt asks, under the name competitorspy/1.0. Unchanged pages cost a short "not modified" answer.</p>
  </div>
 </div></section>
 </main>
@@ -170,8 +169,8 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
 
 <script>
 {
-const KINDS = [{"label": "Price cut", "example": "NovaKitchen: Cut AirFry Pro 5L from ₹6,499 to ₹5,499 (15% lower)"}, {"label": "New product", "example": "NovaKitchen: Launched Smart Induction Cooktop at ₹3,999"}, {"label": "New offer", "example": "NovaKitchen: Started an offer: “New Year Sale: up to 25% off air fryers till 5 January. Free delivery on orders above ₹999.”"}, {"label": "New service", "example": "NovaKitchen: Added a service: Free installation in Hyderabad and Bengaluru"}, {"label": "Price rise", "example": "UrbanBrew: Raised BrewMaster Espresso Machine from ₹18,990 to ₹19,590 (3% higher)"}, {"label": "Product removed", "example": "UrbanBrew: Stopped listing French Press 1L"}, {"label": "Announcement", "example": "NovaKitchen: Posted: Now delivering in Pune and Nagpur"}, {"label": "Page redesign", "example": "UrbanBrew: Changed the page layout. Menu now adds Subscriptions."}, {"label": "New job opening", "example": "NovaKitchen: Hiring: Head of Growth (Mumbai)"}, {"label": "Offer ended", "example": "NovaKitchen: Ended an offer: “Diwali Sale: flat 20% off on all kettles. Use code DIWALI20.”"}, {"label": "Job closed", "example": "UrbanBrew: Closed a job listing: Customer Support Associate (Remote)"}, {"label": "Copy change", "example": "NovaKitchen: Reworded the page: “Now with same-week delivery in 12 cities.”"}];
-const PLANS = [{"id": "starter", "name": "Starter", "price_inr": 999, "competitors": 3, "pages_per_competitor": 5, "features": ["Weekly report by email", "Prices, offers, new products", "Links to every change"]}, {"id": "growth", "name": "Growth", "price_inr": 2499, "competitors": 8, "pages_per_competitor": 10, "features": ["Everything in Starter", "Jobs, services and announcements", "Redesign alerts", "Same-day alert on big price cuts"]}, {"id": "agency", "name": "Agency", "price_inr": 4999, "competitors": 25, "pages_per_competitor": 15, "features": ["Everything in Growth", "Up to 5 client workspaces", "Your logo on reports", "CSV and JSON export"]}];
+const KINDS = [{"label": "Headline change", "example": "Bramblecloud: Headline: “Store everything, safely” → “Storage that scales with you”"}, {"label": "Call-to-action change", "example": "Bramblecloud: CTA: “Start free trial” → “Get started free”"}, {"label": "New section", "example": "Bramblecloud: New section: Edge caching"}, {"label": "Pricing change", "example": "Bramblecloud: Starter: $9 → $12"}, {"label": "New product / plan", "example": "Bramblecloud: New product / plan: Scale"}, {"label": "New job posting", "example": "Bramblecloud: New job posting: Senior Site Reliability Engineer"}, {"label": "New blog post", "example": "Bramblecloud: New blog post: Introducing the Scale plan"}, {"label": "Removed product / plan", "example": "Quillstack: Removed product / plan: Quill Archive"}];
+const PLANS = [{"id": "starter", "name": "Starter", "price_inr": 999, "competitors": 3, "pages_per_competitor": 5, "features": ["Weekly report by email", "Prices, plans and products", "Links to every change"]}, {"id": "growth", "name": "Growth", "price_inr": 2499, "competitors": 8, "pages_per_competitor": 10, "features": ["Everything in Starter", "Jobs, blog posts, headlines and calls to action", "Significance score per competitor"]}, {"id": "agency", "name": "Agency", "price_inr": 4999, "competitors": 25, "pages_per_competitor": 15, "features": ["Everything in Growth", "One report per client workspace", "JSON export of every report"]}];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('kinds').innerHTML = KINDS.map(k =>
   `<div class="kind"><b>${esc(k.label)}</b><small>${esc(k.example)}</small></div>`).join('');

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitor changes, 2026-W52</title>
+<style>
+  :root {
+    --paper: #eef1f5;
+    --surface: #ffffff;
+    --ink: #1d2433;
+    --muted: #5d6779;
+    --rule: #cfd5df;
+    --change: #3b5bdb;
+    --added: #1f6f5c;
+    --removed: #a23b48;
+    --caution: #8a6a12;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 16px/1.55 var(--sans); font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  a { color: var(--change); text-underline-offset: 2px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--change); outline-offset: 2px; border-radius: 2px; }
+
+  /* Masthead: the week is the headline */
+  .masthead { border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; margin-bottom: 2.5rem; }
+  .masthead h1 { font: 600 clamp(2.2rem, 5vw, 3.4rem)/1.05 var(--serif); margin: 0 0 .75rem; letter-spacing: -.01em; }
+  .masthead .overview { font-size: 1.15rem; max-width: 46rem; margin: 0 0 .5rem; }
+  .masthead .meta { color: var(--muted); font-size: .9rem; margin: 0; }
+
+  /* Competitor block: left rule weight encodes significance */
+  .competitor { background: var(--surface); border-left: 4px solid var(--rule); padding: 1.5rem 1.75rem; margin: 0 0 1.75rem; }
+  .competitor.level-low { border-left-color: #9aa8c7; }
+  .competitor.level-medium { border-left: 8px solid #6f86d6; }
+  .competitor.level-high { border-left: 12px solid var(--change); }
+  .competitor header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; }
+  .competitor h2 { font: 600 1.75rem/1.2 var(--serif); margin: 0; }
+  .meter { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .95rem; }
+  .meter .bar { width: 9rem; height: .5rem; background: var(--paper); border-radius: 1rem; overflow: hidden; }
+  .meter .fill { display: block; height: 100%; background: var(--change); }
+  .meter strong { color: var(--ink); }
+  .summary { max-width: 44rem; margin: .75rem 0 1.25rem; }
+  .summary-source { color: var(--muted); font-size: .85rem; }
+
+  .page { margin-top: 1.25rem; }
+  .page h3 { font: 600 1rem/1.4 var(--sans); margin: 0 0 .4rem; }
+  .page h3 a { color: var(--muted); font-weight: 400; word-break: break-all; }
+  ul.changes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  ul.changes li { display: grid; grid-template-columns: 11rem 1fr 3rem; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .kind { color: var(--muted); font-size: .9rem; }
+  .kind.k-pricing_change { color: var(--change); font-weight: 600; }
+  .kind.k-new_product, .kind.k-new_job, .kind.k-new_blog_post, .kind.k-new_section { color: var(--added); }
+  .kind.k-removed_product, .kind.k-removed_job, .kind.k-removed_blog_post, .kind.k-removed_section { color: var(--removed); }
+  .score { text-align: right; color: var(--muted); }
+  .what { min-width: 0; }
+  .diff { font-size: 1.05rem; }
+  .diff del { color: var(--removed); text-decoration-thickness: 2px; }
+  .diff ins { color: var(--added); text-decoration: none; font-weight: 600; }
+  .diff .price { font-size: 1.35rem; }
+  .detail { color: var(--muted); font-size: .9rem; }
+  details pre { white-space: pre-wrap; font: .85rem/1.5 var(--sans); margin: .4rem 0 0; color: var(--muted); }
+  .quiet { color: var(--muted); font-size: .9rem; margin: 1rem 0 0; }
+
+  /* Not-checked table */
+  section.unchecked { margin-top: 3rem; }
+  section.unchecked h2 { font: 600 1.5rem/1.2 var(--serif); margin: 0 0 .5rem; }
+  section.unchecked p { color: var(--muted); margin: 0 0 1rem; max-width: 44rem; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; font-size: .9rem; }
+  td.url { word-break: break-all; }
+  td.reason-skipped { color: var(--caution); }
+  td.reason-error { color: var(--removed); }
+  footer.colophon { color: var(--muted); font-size: .85rem; margin-top: 3rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 2rem 1rem 3rem; }
+    .competitor { padding: 1.25rem 1rem; }
+    ul.changes li { grid-template-columns: 1fr auto; }
+    ul.changes .kind { grid-column: 1 / -1; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    td { border: 0; padding: .2rem .75rem; }
+    tr { border-bottom: 1px solid var(--rule); padding: .5rem 0; }
+  }
+  @media print {
+    html { background: #fff; }
+    .competitor { break-inside: avoid; border-left-color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <h1>Competitor changes, 2026-W52</h1>
+    <p class="overview">
+      10 changes across 3 competitors since 2026-W51.
+      3 pages skipped and 1 could not be fetched; see the list at the end.
+    </p>
+    <p class="meta">Generated 2026-12-27T06:19:12Z by competitorspy 1.0.0. 15 pages watched. Summaries: deterministic.</p>
+  </header>
+
+  <main>
+    <article class="competitor level-high" aria-labelledby="c1">
+      <header>
+        <h2 id="c1">Bramblecloud</h2>
+        <div class="meter" title="Significance score 100 of 100">
+          <span class="bar" aria-hidden="true"><span class="fill" style="width: 100%"></span></span>
+          <span><strong>100</strong>/100, high</span>
+        </div>
+      </header>
+      <p class="summary">Bramblecloud: 7 changes in 2026-W52 (1× pricing change, 1× new product / plan, 1× headline change, 1× call-to-action change, 1× new job posting, 1× new section, 1× new blog post). Most significant: Starter: $9 → $12, +33.3% (USD); New product / plan: Scale; Headline: “Store everything, safely” → “Storage that scales with you”.</p>
+
+      <section class="page">
+        <h3>Homepage <a href="http://127.0.0.1:8101/">http://127.0.0.1:8101/</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-headline_change">Headline change</span>
+            <div class="what">
+                <div class="diff">
+<del>Store everything, safely</del> → <ins>Storage that scales with you</ins>                </div>
+            </div>
+            <span class="score" title="Significance of this change">35</span>
+          </li>
+          <li>
+            <span class="kind k-cta_change">Call-to-action change</span>
+            <div class="what">
+                <div class="diff">
+<del>Start free trial</del> → <ins>Get started free</ins>                </div>
+            </div>
+            <span class="score" title="Significance of this change">30</span>
+          </li>
+          <li>
+            <span class="kind k-new_section">New section</span>
+            <div class="what">
+                <div class="diff"><ins>Edge caching</ins></div>
+<div class="detail">Serve files from 40 regions with automatic caching.</div>            </div>
+            <span class="score" title="Significance of this change">25</span>
+          </li>
+        </ul>
+      </section>
+      <section class="page">
+        <h3>Pricing <a href="http://127.0.0.1:8101/pricing.html">http://127.0.0.1:8101/pricing.html</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-pricing_change">Pricing change</span>
+            <div class="what">
+                <div class="diff">Starter: <del class="price">$9</del> → <ins class="price">$12</ins></div>
+                <div class="detail">+33.3% (USD)</div>
+            </div>
+            <span class="score" title="Significance of this change">83</span>
+          </li>
+          <li>
+            <span class="kind k-new_product">New product / plan</span>
+            <div class="what">
+                <div class="diff"><ins>Scale</ins></div>
+<div class="detail">price: $79</div>            </div>
+            <span class="score" title="Significance of this change">55</span>
+          </li>
+        </ul>
+      </section>
+      <section class="page">
+        <h3>Careers <a href="http://127.0.0.1:8101/careers.html">http://127.0.0.1:8101/careers.html</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-new_job">New job posting</span>
+            <div class="what">
+                <div class="diff"><ins>Senior Site Reliability Engineer</ins></div>
+<div class="detail">Remote (EU) - Infrastructure</div>            </div>
+            <span class="score" title="Significance of this change">25</span>
+          </li>
+        </ul>
+      </section>
+      <section class="page">
+        <h3>Blog <a href="http://127.0.0.1:8101/blog.html">http://127.0.0.1:8101/blog.html</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-new_blog_post">New blog post</span>
+            <div class="what">
+                <div class="diff"><ins>Introducing the Scale plan</ins></div>
+<div class="detail">December 18, 2026 / Our new plan for growing teams.</div>            </div>
+            <span class="score" title="Significance of this change">15</span>
+          </li>
+        </ul>
+      </section>
+
+    </article>
+    <article class="competitor level-high" aria-labelledby="c2">
+      <header>
+        <h2 id="c2">Quillstack</h2>
+        <div class="meter" title="Significance score 86 of 100">
+          <span class="bar" aria-hidden="true"><span class="fill" style="width: 86%"></span></span>
+          <span><strong>86</strong>/100, high</span>
+        </div>
+      </header>
+      <p class="summary">Quillstack: 3 changes in 2026-W52 (1× pricing change, 1× removed product / plan, 1× new product / plan). Most significant: Pro: €40 → €35, -12.5% (EUR); Removed product / plan: Quill Archive; New product / plan: Quill AI Assist.</p>
+
+      <section class="page">
+        <h3>Product <a href="http://127.0.0.1:8102/products.html">http://127.0.0.1:8102/products.html</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-removed_product">Removed product / plan</span>
+            <div class="what">
+                <div class="diff"><del>Quill Archive</del></div>
+            </div>
+            <span class="score" title="Significance of this change">50</span>
+          </li>
+          <li>
+            <span class="kind k-new_product">New product / plan</span>
+            <div class="what">
+                <div class="diff"><ins>Quill AI Assist</ins></div>
+<div class="detail">Drafting help that cites your own documents.</div>            </div>
+            <span class="score" title="Significance of this change">45</span>
+          </li>
+        </ul>
+      </section>
+      <section class="page">
+        <h3>Pricing <a href="http://127.0.0.1:8102/pricing.html">http://127.0.0.1:8102/pricing.html</a></h3>
+        <ul class="changes">
+          <li>
+            <span class="kind k-pricing_change">Pricing change</span>
+            <div class="what">
+                <div class="diff">Pro: <del class="price">€40</del> → <ins class="price">€35</ins></div>
+                <div class="detail">-12.5% (EUR)</div>
+            </div>
+            <span class="score" title="Significance of this change">62</span>
+          </li>
+        </ul>
+      </section>
+
+      <p class="quiet">No changes on:
+<a href="http://127.0.0.1:8102/">http://127.0.0.1:8102/</a> (unchanged), <a href="http://127.0.0.1:8102/careers.html">http://127.0.0.1:8102/careers.html</a> (unchanged, 304 Not Modified).      </p>
+    </article>
+    <article class="competitor level-none" aria-labelledby="c3">
+      <header>
+        <h2 id="c3">Ferntide Labs</h2>
+        <div class="meter" title="Significance score 0 of 100">
+          <span class="bar" aria-hidden="true"><span class="fill" style="width: 0%"></span></span>
+          <span><strong>0</strong>/100, no change</span>
+        </div>
+      </header>
+      <p class="summary">No meaningful changes detected for Ferntide Labs in 2026-W52.</p>
+
+
+      <p class="quiet">No changes on:
+<a href="http://127.0.0.1:8103/">http://127.0.0.1:8103/</a> (unchanged), <a href="http://127.0.0.1:8103/pricing.html">http://127.0.0.1:8103/pricing.html</a> (unchanged), <a href="http://127.0.0.1:8103/blog.html">http://127.0.0.1:8103/blog.html</a> (unchanged, 304 Not Modified).      </p>
+    </article>
+  </main>
+
+  <section class="unchecked" aria-labelledby="unchecked">
+    <h2 id="unchecked">Pages not checked this week</h2>
+    <p>Skipped pages are ones the site's robots.txt asks crawlers to avoid; competitorspy never fetches them. Errors are pages that failed to load; they will be retried next run.</p>
+    <table>
+      <thead><tr><th scope="col">Competitor</th><th scope="col">Page</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+        <tr><td>Bramblecloud</td><td class="url">http://127.0.0.1:8101/internal/roadmap.html</td><td class="reason-skipped">skipped: disallowed by robots.txt</td></tr>
+        <tr><td>Quillstack</td><td class="url">http://127.0.0.1:8102/pricing-beta.html</td><td class="reason-skipped">skipped: disallowed by robots.txt</td></tr>
+        <tr><td>Ferntide Labs</td><td class="url">http://127.0.0.1:8103/careers/</td><td class="reason-skipped">skipped: disallowed by robots.txt</td></tr>
+        <tr><td>Bramblecloud</td><td class="url">http://127.0.0.1:8101/gone.html</td><td class="reason-error">HTTP 404</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="colophon">
+    competitorspy only reads public pages, follows robots.txt, identifies itself as competitorspy/1.0 and never logs in.
+  </footer>
+</div>
+</body>
+</html>

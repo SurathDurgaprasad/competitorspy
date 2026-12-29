@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CompetitorSpy demo</title>
-<meta name="claude:search" content="A product demo page for CompetitorSpy, a weekly service that reads competitors' public web pages and reports price cuts, new products, offers, new services, job openings and redesigns. It shows a rival's product page marked up in red pen, the plans and prices, how pages are read politely, and a full sample weekly report for a made-up shop. Similar to a competitor price tracker or website change monitor landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kalam:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
 <style>
@@ -100,26 +99,26 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
 <div class="wrap hero">
  <div>
   <h1>Every Monday, see what your competitors changed on their websites.</h1>
-  <p class="lede">Add the public pages of up to 25 rivals. CompetitorSpy reads them each week and sends one short report: price cuts, new products, offers, new services, job openings and redesigns, each with a link to the page where it changed.</p>
+  <p class="lede">Add the public pages of up to 25 rivals. CompetitorSpy reads them each week and sends one short report: price moves, new and removed products or plans, reworded headlines and calls to action, new sections, job openings and blog posts, each with a significance score and a link to the page it was seen on.</p>
   <div class="row"><a class="btn main" href="#sample">Read a sample report</a><a class="btn" href="#pricing">See plans</a></div>
   <p class="small" style="margin-top:18px">Plans from ₹999 a month. Public pages only, and every site's robots.txt is followed.</p>
  </div>
 
- <div class="proof" role="img" aria-label="A competitor's product page marked up in red pen: the air fryer price is struck from 6,499 to 5,499 rupees, a new induction cooktop is circled as new, and the New Year sale banner is underlined.">
-  <div class="bar"><i></i><i></i><i></i><span>novakitchen.example/products</span></div>
+ <div class="proof" role="img" aria-label="A competitor's pricing page marked up in red pen: the Starter plan price is struck from 9 to 12 dollars, a new Scale plan is circled as new, and a new Edge caching section is noted.">
+  <div class="bar"><i></i><i></i><i></i><span>bramblecloud.example.com/pricing</span></div>
   <div class="shop">
-   <h4>NovaKitchen products</h4>
-   <div class="banner">New Year Sale: up to 25% off air fryers till 5 January.
-     <span class="ink note" style="right:8px;bottom:-22px">new offer this week</span></div>
+   <h4>Bramblecloud pricing</h4>
+   <div class="banner">New: Edge caching. Serve files from 40 regions with automatic caching.
+     <span class="ink note" style="right:8px;bottom:-22px">new section this week</span></div>
    <div class="items">
-    <div class="item"><div class="ph" aria-hidden="true">__ICON_FRYER__</div><b>AirFry Pro 5L</b>
-      <div class="p"><span class="strike">₹6,499</span> <span class="ink" style="font-size:22px">₹5,499</span></div>
-      <div class="ink" style="font-size:15px;margin-top:2px">15% cut</div></div>
-    <div class="item"><span class="ring"></span><span class="new-tag">new</span><div class="ph" aria-hidden="true">__ICON_HOB__</div><b>Smart Induction Cooktop</b><div class="p">₹3,999</div></div>
-    <div class="item hide-sm"><div class="ph" aria-hidden="true">__ICON_KETTLE__</div><b>Electric Kettle 1.5L</b><div class="p">₹1,199</div></div>
+    <div class="item"><b>Starter</b><div class="small">100 GB storage</div>
+      <div class="p"><span class="strike">$9</span> <span class="ink" style="font-size:22px">$12</span></div>
+      <div class="ink" style="font-size:15px;margin-top:2px">+33% rise</div></div>
+    <div class="item"><span class="ring"></span><span class="new-tag">new</span><b>Scale</b><div class="small">10 TB storage</div><div class="p">$79</div></div>
+    <div class="item hide-sm"><b>Team</b><div class="small">2 TB storage</div><div class="p">$29</div></div>
    </div>
   </div>
-  <div class="margin-notes ink"><span>Hiring Head of Growth, Mumbai</span><span>Free installation added</span></div>
+  <div class="margin-notes ink"><span>Hiring a Senior SRE, remote (EU)</span><span>Headline reworded</span></div>
  </div>
 </div>
 
@@ -128,20 +127,20 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
  <p>You tell us who to watch. We do the reading and tell you only what changed.</p>
  <div class="steps">
   <div><em>Step 1</em><h3 style="margin:8px 0">Add your rivals</h3><p>Paste the pages that matter: home, products or pricing, careers, news. Up to 15 pages per competitor.</p></div>
-  <div><em>Step 2</em><h3 style="margin:8px 0">We read them weekly</h3><p>Each page is saved and compared with last week. Products and prices are read from the page itself, not guessed.</p></div>
-  <div><em>Step 3</em><h3 style="margin:8px 0">You get one report</h3><p>Monday morning email with what to act on first, what it may mean, and a link to each page.</p></div>
+  <div><em>Step 2</em><h3 style="margin:8px 0">We read them weekly</h3><p>Each page is saved and compared with last week. Prices, plans and products are read from the page itself, not guessed, and timestamps or session tokens do not count as changes.</p></div>
+  <div><em>Step 3</em><h3 style="margin:8px 0">You get one report</h3><p>Monday morning email with the biggest changes first, a significance score per competitor, and a link to each page.</p></div>
  </div>
 </div></section>
 
 <section id="watch"><div class="wrap">
  <h2>What it notices</h2>
- <p>Examples below are from the sample report, which compares two weeks of two made-up rivals.</p>
+ <p>Examples below are from the sample report, which compares two weeks of three made-up rivals.</p>
  <div class="kinds" id="kinds"></div>
 </div></section>
 
 <section id="sample"><div class="wrap">
  <h2>Sample weekly report</h2>
- <p>This is the email a client gets. Kaveri Home Appliances, NovaKitchen and UrbanBrew are invented businesses on test sites. Two pages were skipped on purpose, to show how a robots.txt rule and a bot check are handled.</p>
+ <p>This is the report a client gets. Bramblecloud, Quillstack and Ferntide Labs are invented businesses on local test sites. Three pages were skipped on purpose to show a robots.txt rule being followed, and one page that no longer exists is listed as an error. Ferntide only changed timestamps and tokens, so it reports nothing.</p>
  <div class="report-frame"><iframe src="report.html" title="Sample CompetitorSpy weekly report" loading="lazy"></iframe></div>
  <p class="small" style="margin-top:10px"><a href="report.html">Open the report on its own</a></p>
 </div></section>
@@ -159,7 +158,7 @@ footer{padding:36px 0 48px;border-top:1px solid var(--rule);font-size:14px;color
   <p><b>Public pages only.</b> We never sign in, and a page that asks for a password is skipped.</p>
   <p><b>robots.txt comes first.</b> If a site asks bots to stay away from a page, we do, and the report says so.</p>
   <p><b>No getting past bot checks.</b> A CAPTCHA or "verify you are human" page ends the visit to that page.</p>
-  <p><b>Slow and named.</b> At least 10 seconds between visits to a site, longer if it asks, under a bot name it can identify.</p>
+  <p><b>Slow and named.</b> Ten seconds or more between visits to a site, longer if its robots.txt asks, under the name competitorspy/1.0. Unchanged pages cost a short "not modified" answer.</p>
  </div>
 </div></section>
 </main>
