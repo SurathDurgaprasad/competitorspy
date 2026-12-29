@@ -29,3 +29,6 @@ output/
 test-results/
 playwright-report/
 .wrangler/
+
+# Hosted job output
+output/

@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 llm = ["anthropic>=1.0"]
 test = ["pytest>=8"]
+hosted = ["psycopg[binary]>=3.2"]   # only when CS_DATABASE_URL points at Postgres (e.g. Supabase)
 
 [project.scripts]
 competitorspy = "competitorspy.cli:main"
