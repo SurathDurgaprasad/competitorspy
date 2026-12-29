@@ -2,23 +2,20 @@
 
     python3 demo/build_demo.py          (Windows: .venv\\Scripts\\python demo\\build_demo.py)
 
-Reads examples/sample-report/ (rebuild it first with scripts/demo.py if the report changed)
-and the plans table in src/competitorspy/config.py. The hero price board is built from the
-sample report's price and product changes. The demo/ folder is a static site: upload
-it to any static host (DEPLOY.md suggests Cloudflare Pages).
+Reads examples/sample-report/ (rebuild it first with scripts/demo.py if the report changed).
+The hero price board is built from the sample report's price and product changes, and the
+Monday brief section from its per-competitor summaries and change lists. The demo/ folder is
+a static site (index.html, report.html, config.js, byok.js) with relative paths only;
+.github/workflows/pages.yml publishes it to GitHub Pages.
 """
 from __future__ import annotations
 
 import json
 import shutil
-import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-sys.path.insert(0, str(ROOT / "src"))
-from competitorspy.config import PLANS  # noqa: E402
-
 REPORT = ROOT / "examples" / "sample-report"
 
 
@@ -42,6 +39,20 @@ def _board(data: dict) -> list[dict]:
     return sorted(rows, key=lambda r: -r["score"])
 
 
+# the fields of each change that the browser may send to Claude (same as summarize.py)
+BRIEF_FIELDS = ("label", "title", "old", "new", "detail", "score", "page_url")
+
+
+def _brief(data: dict) -> dict:
+    """Per-competitor template summary and change list for the Monday brief section."""
+    comps = []
+    for comp in data["competitors"]:
+        changes = [{k: ch.get(k) for k in BRIEF_FIELDS} for page in comp["pages"] for ch in page["changes"]]
+        comps.append({"name": comp["name"], "score": comp["score"], "level": comp["level"],
+                      "summary": comp["summary"], "changes": changes})
+    return {"week": data["week"], "previous_week": data["previous_week"], "competitors": comps}
+
+
 def build(out: Path = HERE) -> Path:
     data = json.loads((REPORT / "report.json").read_text(encoding="utf-8"))
     seen, kinds = set(), []
@@ -53,15 +64,17 @@ def build(out: Path = HERE) -> Path:
                 seen.add(ch["kind"])
                 kinds.append({"kind": ch["kind"], "label": ch["label"],
                               "example": f"{comp['name']}: {ch['title']}"})
-    plans = [dict(id=k, **v) for k, v in PLANS.items()]
     sample = {"week": data["week"], "previous_week": data["previous_week"], "totals": data["totals"],
               "board": _board(data)}
     page = (HERE / "template.html").read_text(encoding="utf-8")
-    page = page.replace("__KINDS_JSON__", _script_json(kinds)).replace("__PLANS_JSON__", _script_json(plans))
+    page = page.replace("__KINDS_JSON__", _script_json(kinds)).replace("__BRIEF_JSON__", _script_json(_brief(data)))
     page = page.replace("__SAMPLE_JSON__", _script_json(sample))
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
     shutil.copyfile(REPORT / "report.html", out / "report.html")
+    if out.resolve() != HERE:  # the browser scripts live next to the page
+        for name in ("config.js", "byok.js"):
+            shutil.copyfile(HERE / name, out / name)
     return out / "index.html"
 
 
