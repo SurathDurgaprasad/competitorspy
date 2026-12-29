@@ -1,6 +1,6 @@
 import pytest
 
-from competitorspy.config import ConfigError, load_config, parse_config, validate_week
+from competitorspy.config import PLANS, ConfigError, load_config, parse_config, validate_week
 
 GOOD = {
     "settings": {"rate_limit_seconds": 2, "timeout_seconds": 5, "db_path": "x.db",
@@ -46,6 +46,13 @@ def test_load_yaml_file(tmp_path):
     {"competitors": [{"name": "A", "pages": [{"path": "/x"}]}]},  # path without base_url
     {"competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}],
      "settings": {"ignore_patterns": ["(unclosed"]}},
+    # a page on another site than the competitor's base_url
+    {"competitors": [{"name": "A", "base_url": "https://a.example", "pages": [{"url": "https://b.example/x"}]}]},
+    {"client": {"id": "Bad Id"}, "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
+    {"client": {"id": "c1", "email": "not-an-address"},
+     "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
+    {"client": {"id": "c1", "plan": "platinum"},
+     "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
 ])
 def test_invalid_configs_raise(bad, tmp_path):
     with pytest.raises(ConfigError):
@@ -72,3 +79,36 @@ def test_validate_week():
     for bad in ["2026-52", "2026-W54", "2026-W00", "26-W10", "2026-w10"]:
         with pytest.raises(ConfigError):
             validate_week(bad)
+
+
+def test_www_and_bare_host_count_as_the_same_site(tmp_path):
+    cfg = parse_config({"competitors": [{"name": "A", "base_url": "https://a.example",
+                                         "pages": [{"url": "https://www.a.example/pricing"}]}]},
+                       base_dir=tmp_path)
+    assert cfg.competitors[0].pages[0].url == "https://www.a.example/pricing"
+
+
+def test_client_section_and_default_id_from_file_name(tmp_path):
+    p = tmp_path / "kaveri-home.yaml"
+    p.write_text("client: {name: Kaveri Home, email: owner@kaveri.example, plan: starter}\n"
+                 "competitors:\n  - name: A\n    pages:\n      - url: http://localhost:1/\n",
+                 encoding="utf-8")
+    c = load_config(p).client
+    assert (c.id, c.name, c.email, c.plan) == ("kaveri-home", "Kaveri Home", "owner@kaveri.example", "starter")
+    assert parse_config(GOOD, base_dir=tmp_path).client is None
+
+
+def _with_plan(plan, competitors, pages):
+    return {"client": {"id": "c1", "plan": plan},
+            "competitors": [{"name": f"C{i}", "pages": [{"url": f"http://c{i}.example/{j}"} for j in range(pages)]}
+                            for i in range(competitors)]}
+
+
+@pytest.mark.parametrize("plan", sorted(PLANS))
+def test_plan_limits(plan, tmp_path):
+    lim = PLANS[plan]
+    parse_config(_with_plan(plan, lim["competitors"], lim["pages_per_competitor"]), base_dir=tmp_path)
+    with pytest.raises(ConfigError, match="competitors"):
+        parse_config(_with_plan(plan, lim["competitors"] + 1, 1), base_dir=tmp_path)
+    with pytest.raises(ConfigError, match="pages per competitor"):
+        parse_config(_with_plan(plan, 1, lim["pages_per_competitor"] + 1), base_dir=tmp_path)

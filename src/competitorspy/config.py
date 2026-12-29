@@ -11,6 +11,22 @@ import yaml
 from .extract import DEFAULT_IGNORE_PATTERNS
 
 PAGE_TYPES = ("homepage", "pricing", "product", "careers", "blog", "other")
+
+# Plans for the hosted service (prices in INR a month, before GST). A config with a
+# ``client.plan`` is checked against these limits when it loads; the landing page in
+# demo/ is built from the same table.
+PLANS = {
+    "starter": {"name": "Starter", "price_inr": 999, "competitors": 3, "pages_per_competitor": 5,
+                "features": ["Weekly report by email", "Prices, plans and products", "Links to every change"]},
+    "growth": {"name": "Growth", "price_inr": 2499, "competitors": 8, "pages_per_competitor": 10,
+               "features": ["Everything in Starter", "Jobs, blog posts, headlines and calls to action",
+                            "Significance score per competitor"]},
+    "agency": {"name": "Agency", "price_inr": 4999, "competitors": 25, "pages_per_competitor": 15,
+               "features": ["Everything in Growth", "One report per client workspace",
+                            "JSON export of every report"]},
+}
+_CLIENT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 DEFAULT_USER_AGENT = "competitorspy/1.0"
 _WEEK_RE = re.compile(r"^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$")
 
@@ -59,10 +75,20 @@ class Competitor:
 
 
 @dataclass
+class Client:
+    """Who the report is for. Optional for a personal run; needed for ``run-all --send``."""
+    id: str
+    name: str = ""
+    email: str | None = None
+    plan: str | None = None
+
+
+@dataclass
 class Config:
     settings: Settings
     competitors: list[Competitor]
     path: Path | None = None
+    client: Client | None = None
 
 
 def _check_patterns(patterns, where: str) -> list[str]:
@@ -78,13 +104,49 @@ def _check_patterns(patterns, where: str) -> list[str]:
     return [str(p) for p in patterns]
 
 
+def _host(url: str) -> str:
+    net = urlparse(url).netloc.lower()
+    return net[4:] if net.startswith("www.") else net
+
+
+def _parse_client(raw, default_id: str | None) -> Client | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ConfigError("client must be a mapping")
+    cid = str(raw.get("id") or default_id or "").strip().lower()
+    if not _CLIENT_ID_RE.match(cid):
+        raise ConfigError(f"client id {cid!r} must be lowercase letters, digits and dashes")
+    email = raw.get("email")
+    if email is not None and not _EMAIL_RE.match(str(email)):
+        raise ConfigError(f"client {cid}: email {email!r} does not look like an address")
+    plan = raw.get("plan")
+    if plan is not None and plan not in PLANS:
+        raise ConfigError(f"client {cid}: plan {plan!r} not one of {tuple(PLANS)}")
+    return Client(id=cid, name=str(raw.get("name") or cid), email=str(email) if email else None, plan=plan)
+
+
+def check_plan(cfg: "Config") -> None:
+    """Raise ConfigError if the config watches more than the client's plan covers."""
+    if cfg.client is None or cfg.client.plan is None:
+        return
+    plan = PLANS[cfg.client.plan]
+    if len(cfg.competitors) > plan["competitors"]:
+        raise ConfigError(f"{plan['name']} plan covers {plan['competitors']} competitors; "
+                          f"{cfg.client.id} lists {len(cfg.competitors)}")
+    for comp in cfg.competitors:
+        if len(comp.pages) > plan["pages_per_competitor"]:
+            raise ConfigError(f"{plan['name']} plan covers {plan['pages_per_competitor']} pages per "
+                              f"competitor; {comp.name} has {len(comp.pages)}")
+
+
 def _as_list(v) -> list[str]:
     if v is None:
         return []
     return [v] if isinstance(v, str) else [str(x) for x in v]
 
 
-def parse_config(data: dict, base_dir: Path | None = None) -> Config:
+def parse_config(data: dict, base_dir: Path | None = None, default_client_id: str | None = None) -> Config:
     if not isinstance(data, dict):
         raise ConfigError("Config must be a mapping")
     base_dir = Path(base_dir or ".")
@@ -135,6 +197,9 @@ def parse_config(data: dict, base_dir: Path | None = None) -> Config:
                 raise ConfigError(f"{name}: each page needs 'url' or 'path'")
             if urlparse(url).scheme not in ("http", "https"):
                 raise ConfigError(f"{name}: only http(s) URLs are allowed, got {url!r}")
+            if base_url and _host(url) != _host(str(base_url)):
+                raise ConfigError(f"{name}: {url} is not on the competitor's own site "
+                                  f"({urlparse(str(base_url)).netloc})")
             ptype = str(p.get("type", "homepage"))
             if ptype not in PAGE_TYPES:
                 raise ConfigError(f"{name}: page type {ptype!r} not one of {PAGE_TYPES}")
@@ -149,7 +214,10 @@ def parse_config(data: dict, base_dir: Path | None = None) -> Config:
             raise ConfigError(f"{name}: at least one page is required")
         competitors.append(Competitor(name=name, pages=pages, base_url=base_url,
                                       ignore_patterns=_check_patterns(c.get("ignore_patterns"), name)))
-    return Config(settings=settings, competitors=competitors)
+    cfg = Config(settings=settings, competitors=competitors,
+                 client=_parse_client(data.get("client"), default_client_id))
+    check_plan(cfg)
+    return cfg
 
 
 def load_config(path: str | Path) -> Config:
@@ -158,6 +226,6 @@ def load_config(path: str | Path) -> Config:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as e:
         raise ConfigError(f"Cannot read config {path}: {e}") from e
-    cfg = parse_config(data, base_dir=path.resolve().parent)
+    cfg = parse_config(data, base_dir=path.resolve().parent, default_client_id=path.stem.lower())
     cfg.path = path
     return cfg
