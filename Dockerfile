@@ -6,15 +6,15 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY src/ src/
-RUN pip install --no-cache-dir ".[hosted]"
+RUN pip install --no-cache-dir ".[hosted,llm]"
 
-# /app/clients: client configs (mount a volume; their db_path such as data/clients.db lives there too)
+# /app/watchlists: watch lists (mount a volume; their db_path such as data/watchlists.db lives there too)
 # /app/output:  reports and run-summary-<week>.json
-RUN useradd --create-home --uid 10001 spy \
- && mkdir -p /app/clients /app/output && chown spy /app/clients /app/output
+RUN useradd --create-home --uid 1000 spy \
+ && mkdir -p /app/watchlists /app/output && chown spy /app/watchlists /app/output
 USER spy
 
-# Default: run every config in /app/clients without sending (an empty folder just says so).
+# Default: run every config in /app/watchlists without sending (an empty folder just says so).
 # The scheduler adds --send once the mail settings are in place.
 ENTRYPOINT ["competitorspy"]
-CMD ["run-all", "--configs-dir", "/app/clients", "--out", "/app/output"]
+CMD ["run-all", "--configs-dir", "/app/watchlists", "--out", "/app/output"]
