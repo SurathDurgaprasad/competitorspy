@@ -7,6 +7,8 @@
 * Timeouts and a response-size cap on every request.
 * Conditional GET (If-None-Match / If-Modified-Since) so unchanged pages cost a 304.
 * Never logs in, never retries with credentials, never bypasses 401/402/403 paywalls.
+* A page that shows a bot check (CAPTCHA, "verify you are human") or asks for a sign-in is
+  skipped, never worked around.
 """
 from __future__ import annotations
 
@@ -25,6 +27,26 @@ SKIP_ROBOTS = "skipped: disallowed by robots.txt"
 _REDIRECTS = {301, 302, 303, 307, 308}
 _RESTRICTED = {401, 402, 403, 407}
 _TEXT_TYPES = ("text/html", "application/xhtml+xml", "text/plain")
+SKIP_CHALLENGE = "skipped: page shows a bot check; competitorspy does not try to get past it"
+SKIP_SIGN_IN = "skipped: page asks for a sign-in; competitorspy does not log in"
+# Widget markers and the usual challenge-page phrases. Plain prose such as "we added CAPTCHA
+# to our forms" does not match, so a competitor's blog post about bots is still read.
+_CHALLENGE_RE = re.compile(
+    r"g-recaptcha|h-captcha|hcaptcha\.com|cf-turnstile|cf-challenge|challenges\.cloudflare\.com|"
+    r"verify (?:that )?you are (?:a )?human|are you a robot|unusual traffic from your|"
+    r"checking your browser before", re.I)
+_SIGN_IN_RE = re.compile(
+    r"<input[^>]+type=[\"']?password|please (?:log|sign) in to|sign in to continue|login required", re.I)
+
+
+def gate_reason(html: str) -> str | None:
+    """The skip message if this page is a bot check or a sign-in wall, else None."""
+    head = html[:200_000]
+    if _CHALLENGE_RE.search(head):
+        return SKIP_CHALLENGE
+    if _SIGN_IN_RE.search(head):
+        return SKIP_SIGN_IN
+    return None
 
 
 @dataclass
@@ -238,6 +260,9 @@ class PoliteFetcher:
                 text = body.decode(charset, errors="replace")
             except LookupError:
                 text = body.decode("utf-8", errors="replace")
+            gate = gate_reason(text)
+            if gate:
+                return FetchResult(url, "skipped", status, final_url=current, message=gate)
             return FetchResult(url, "ok", status, text, new_etag, new_lm, final_url=current)
         return FetchResult(url, "error", message="too many redirects")
 

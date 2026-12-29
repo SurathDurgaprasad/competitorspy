@@ -161,3 +161,25 @@ def test_oversized_body_is_truncated_error(bramble):
     bramble.special["/huge.html"] = (200, {"Content-Type": "text/html"}, b"a" * 5000, 0)
     r = PoliteFetcher(min_interval=0, timeout=5, max_bytes=1000, use_env_proxy=False).fetch(bramble.url("/huge.html"))
     assert r.status == "error" and "too large" in r.message
+
+
+@pytest.mark.parametrize("body, message", [
+    (b'<html><body><div class="g-recaptcha" data-sitekey="x"></div></body></html>', "bot check"),
+    (b"<html><body><h1>Verify you are human</h1></body></html>", "bot check"),
+    (b'<html><body><form><input type="password" name="pw"></form></body></html>', "sign-in"),
+    (b"<html><body><p>Please sign in to see prices.</p></body></html>", "sign-in"),
+])
+def test_bot_checks_and_sign_in_walls_are_skipped(bramble, body, message):
+    bramble.special["/pricing.html"] = (200, {"Content-Type": "text/html"}, body, 0)
+    r = make().fetch(bramble.url("/pricing.html"))
+    assert r.status == "skipped" and message in r.message
+    assert r.body == ""
+    # requested once, never retried
+    assert bramble.paths_requested().count("/pricing.html") == 1
+
+
+def test_prose_about_captcha_or_log_in_links_still_read(bramble):
+    body = (b"<html><body><nav><a href='/login'>Log in</a></nav><main><h1>We added CAPTCHA "
+            b"support to Forms</h1></main></body></html>")
+    bramble.special["/blog.html"] = (200, {"Content-Type": "text/html"}, body, 0)
+    assert make().fetch(bramble.url("/blog.html")).status == "ok"
