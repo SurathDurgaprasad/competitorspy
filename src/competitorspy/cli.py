@@ -2,7 +2,7 @@
 
   competitorspy run     --config my.yaml          one config: fetch, store, report
   competitorspy report  --config my.yaml          rebuild a stored week's report
-  competitorspy run-all --configs-dir clients/    every client config in a folder (the weekly job)
+  competitorspy run-all --configs-dir clients/    every config in a folder (the weekly job)
 
 Storage: each config's ``db_path`` (SQLite), unless ``CS_DATABASE_URL`` holds a postgres:// URL.
 Email: reports are only written to files unless ``--send`` is given and the mailer's
@@ -117,7 +117,7 @@ def _run_all(args, mailer: Mailer | None) -> int:
         try:  # one bad client must not stop the others
             cfg = load_config(path)
             if cfg.client is None:
-                raise ConfigError("run-all needs a 'client:' section (id, name, email, plan)")
+                raise ConfigError("run-all needs a 'client:' section (id, name, optional email)")
             print(f"== {cfg.client.id}: {sum(len(c.pages) for c in cfg.competitors)} pages")
             store = _open_store(cfg)
             try:
