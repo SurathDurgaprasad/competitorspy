@@ -103,3 +103,12 @@ def test_model_override_from_env():
     s = get_summarizer(True, env={"ANTHROPIC_API_KEY": "p", "COMPETITORSPY_LLM_MODEL": "claude-haiku-5-5"},
                        client_factory=lambda: fake_client(ok_response("x"))[0])
     assert s.model == "claude-haiku-5-5"
+
+
+def test_error_text_in_the_report_never_carries_the_key(monkeypatch):
+    fake_key = "sk-ant-test-not-a-real-key-0000"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", fake_key)
+    client, _ = fake_client(exc=RuntimeError(f"rejected {fake_key} and sk-ant-other-key-1111"))
+    s = AnthropicSummarizer(client=client)
+    s.summarize("Bramblecloud", CHANGES, "2026-W52")
+    assert "sk-ant-" not in s.source and "[key]" in s.source

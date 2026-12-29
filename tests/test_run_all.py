@@ -36,7 +36,7 @@ def write_clients(folder, sites):
     b, q = sites["bramblecloud"], sites["quillstack"]
     common = {"rate_limit_seconds": 1, "db_path": "data/clients.db", "report_dir": "reports"}
     (folder / "acme.yaml").write_text(yaml.safe_dump({
-        "client": {"id": "acme", "name": "Acme", "email": "owner@acme.example", "plan": "starter"},
+        "client": {"id": "acme", "name": "Acme", "email": "owner@acme.example"},
         "settings": common,
         "competitors": [{"name": "Bramblecloud", "base_url": b.base_url,
                          "pages": [{"path": "/pricing.html", "type": "pricing"}]}]}), encoding="utf-8")

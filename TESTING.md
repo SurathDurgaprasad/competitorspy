@@ -16,13 +16,15 @@ cd competitorspy
 .venv/bin/python -m pytest -v
 # or, without installing the package (PyYAML, beautifulsoup4, Jinja2, pytest present):
 PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider
+# landing page scripts (Node 18+, no packages):
+node --test tests/js/*.test.mjs
 ```
 
 The tests make no real network calls. Every HTTP request goes to `tests/fixture_server.py`, a
 `http.server` bound to `127.0.0.1` on a random port. An autouse guard (`tests/conftest.py`)
 makes any socket connect to a non-loopback address raise, and `test_network_guard.py` proves
 the guard works. `ANTHROPIC_API_KEY` is removed from the environment for every test, and the
-LLM client is always a fake object. The hosted settings (`CS_DATABASE_URL`, `CS_SEND_ENABLED`,
+LLM client is always a fake object. The optional settings (`CS_DATABASE_URL`, `CS_SEND_ENABLED`,
 `CS_RESEND_API_KEY`, `CS_MAIL_FROM`, `CS_SEND_ONLY_TO`) are removed too, the mail API is a fake
 HTTP callable, and Postgres is a stand-in connection. All servers are stopped in fixture teardown.
 
@@ -53,13 +55,14 @@ timestamp and a request ID each week, so noise filtering is tested on all three 
 | Boilerplate stripping (nav, footer, scripts, hidden inputs), whitespace normalisation, ignore patterns, CSS selectors, item/exclude selectors | `test_extract.py` |
 | Change classification: price old → new with %, new/removed products, new/removed jobs, new blog posts, headline/CTA changes, new sections, text changes; score ordering | `test_diff.py` |
 | Config validation: page types, URL schemes, `path` needs `base_url`, bad regexes, UA must be `competitorspy/…` with no e-mail, ISO weeks | `test_config.py` |
-| Config: client section (id from file name, email, plan), plan limits for every plan, pages must be on the competitor's `base_url` site (`www.` ignored) | `test_config.py` |
+| Config: client section (id from file name, email), no limit on competitors or pages, an old `plan:` key is ignored, pages must be on the competitor's `base_url` site (`www.` ignored) | `test_config.py` |
 | Fetcher: UA header, no cookies/auth, robots.txt fetched first and cached, disallowed path never requested (server log), 404 robots → allow, 503 robots → crawl nothing, per-host rate limit (fake clock, exact spacing), injected-clock limiter, `Crawl-delay` (fake clock), ETag 304, Last-Modified-only 304, changed page → 200, timeout, 401/402/403 not bypassed and not retried, redirect into a disallowed path never followed, allowed redirect followed, non-http scheme, size cap, bot-check and sign-in pages skipped and not retried, prose about CAPTCHA and "Log in" links still read | `test_fetcher.py` |
 | Storage: round trip, same-week rerun replaces, previous-week baseline, validators for conditional GET, clients kept apart in one file, migration of a pre-client SQLite file, Postgres code path (Postgres SQL on a stand-in connection), `open_store()` backend choice | `test_storage.py` |
 | Mailer: refuses unless every switch is on (enabled, key, sender, allow-list), Resend request shape, API error raises | `test_mailer.py` |
-| `run-all`: two weeks over a folder with two clients sharing one database plus a broken config (exit 1, others still run, summary lists the failure), baseline not mailed, week 2 mailed only to the client with an email, reports per client, empty folder, missing `client:` section, bad week / folder, `--send` with mail switched off | `test_run_all.py` |
-| Hosting files: example configs load, the workflow's and the Dockerfile's commands parse with the CLI, the landing page builds from the sample report and `PLANS` and matches the committed `demo/index.html` | `test_hosting.py` |
-| Summaries: deterministic text, stability, Anthropic path with a mocked client (model `claude-opus-5-5`, prompt contents), refusal and exception fall back to deterministic, no call when there are no changes, env-driven selection and model override | `test_summarize.py` |
+| `run-all`: two weeks over a folder with two watch lists sharing one database plus a broken config (exit 1, others still run, summary lists the failure), baseline not mailed, week 2 mailed only to the client with an email, reports per client, empty folder, missing `client:` section, bad week / folder, `--send` with mail switched off | `test_run_all.py` |
+| Hosting files: example configs load; `weekly.yml` runs only with `CS_WEEKLY_ENABLED=1` and its command parses with the CLI; `tests.yml` runs on push and pull requests; `pages.yml` publishes `demo/` with the Pages actions only when the repository is public; the Dockerfile command parses; the landing page builds from the sample report and matches the committed `demo/index.html`; every local file the page links exists; no prices or checkout words on the page; the key input is a password field with no value and "Remember" unticked | `test_hosting.py` |
+| Landing page key handling (`demo/byok.js` on a small fake DOM): template mode without a key; Save keeps the key in `sessionStorage`, or `localStorage` when "Remember on this device" is ticked, and clears the field; Remove deletes it from both; empty or malformed keys refused at the field; no key means no SDK call; with a key the SDK gets the visitor's key with `dangerouslyAllowBrowser`, only the change list, the repo's model, and the text is shown; API errors fall back to the template summary without showing the key; a 401 stops and says so; nothing is logged | `tests/js/byok.test.mjs` |
+| Summaries: deterministic text, stability, Anthropic path with a mocked client (model `claude-opus-5-5`, prompt contents), refusal and exception fall back to deterministic, no call when there are no changes, env-driven selection and model override, error text in the report never carries an API key | `test_summarize.py` |
 | End to end via the CLI (`run` week 1 → `run` week 2 → `report`): every expected change is detected; Ferntide reports 0 changes; the 3 disallowed paths never appear in server logs and are listed as `skipped: disallowed by robots.txt`; 404 listed under errors; 304s for unchanged pages (ETag on Quillstack, If-Modified-Since on Ferntide); per-host request spacing ≥ the configured interval (fake clock); JSON/MD/HTML all written; HTML escapes page text and has no `<script>`; `report` regenerates and defaults to the latest week; first week is a baseline; exit codes 1 and 2 | `test_end_to_end.py` |
 
 ## Earlier run (2026-12-27, laptop build before the hosted pieces)
@@ -82,7 +85,7 @@ tests/test_summarize.py ..........       10 passed
 
 **94 passed, 0 failed, 0 skipped, 0 errors.**
 
-## Latest run (2026-12-29, after carrying over the hosted pieces)
+## Run on 2026-12-29, before the open-source conversion
 
 Command: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider`
 Environment: Linux, Python 3.13, pytest (packages preinstalled; nothing installed for the run)
@@ -108,6 +111,32 @@ skipped, 1 error; only timestamps differed from the committed sample report.
 Not run here: `docker build`, the GitHub workflow, a real Resend send and a real Postgres
 server (see DEPLOY.md). The landing page was not opened in a browser (no browser available);
 its build is tested.
+
+## Latest run (2026-12-29, open-source conversion)
+
+Commands: `PYTHONPATH=src python3 -m pytest -q -p no:cacheprovider` and
+`node --test tests/js/*.test.mjs`
+Environment: Linux, Python 3.13, Node 22 (packages preinstalled; nothing installed for the run)
+
+```
+tests/test_config.py        17 passed
+tests/test_diff.py          14 passed
+tests/test_end_to_end.py    18 passed
+tests/test_extract.py       16 passed
+tests/test_fetcher.py       25 passed
+tests/test_hosting.py        8 passed
+tests/test_mailer.py         7 passed
+tests/test_network_guard.py  1 passed
+tests/test_run_all.py        6 passed
+tests/test_storage.py        9 passed
+tests/test_summarize.py     11 passed
+132 passed
+tests/js/byok.test.mjs       8 passed
+```
+
+`node --check` passed for `demo/config.js`, `demo/byok.js` and the page's inline script. The
+landing page was not opened in a real browser here, and the live Anthropic call from the page
+was not made (no key used).
 
 ## TDD notes
 

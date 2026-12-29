@@ -1,0 +1,23 @@
+# A watch list for `competitorspy run-all --configs-dir watchlists` (or a single
+# `competitorspy run --config ...`). Copy it to watchlists/<id>.yaml and replace every value.
+# All names and sites here are made up.
+
+client:
+  id: sample-shop                   # who the report is for: lowercase letters, digits, dashes; defaults to the file name
+  name: Sample Shop
+  email: owner@sample-shop.example  # optional: where the weekly report is sent with --send
+
+settings:
+  user_agent: competitorspy/1.0
+  rate_limit_seconds: 10            # be slow on real sites; robots Crawl-delay wins if larger
+  db_path: data/watchlists.db       # shared by every watch list in the folder, rows kept apart by client id
+  report_dir: reports
+
+competitors:
+  - name: Rival One
+    base_url: https://rival-one.example
+    pages:
+      - {path: /, type: homepage}
+      - {path: /pricing, type: pricing}
+      - {path: /careers, type: careers}
+      - {path: /blog, type: blog}

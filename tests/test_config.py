@@ -1,6 +1,6 @@
 import pytest
 
-from competitorspy.config import PLANS, ConfigError, load_config, parse_config, validate_week
+from competitorspy.config import ConfigError, load_config, parse_config, validate_week
 
 GOOD = {
     "settings": {"rate_limit_seconds": 2, "timeout_seconds": 5, "db_path": "x.db",
@@ -51,8 +51,6 @@ def test_load_yaml_file(tmp_path):
     {"client": {"id": "Bad Id"}, "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
     {"client": {"id": "c1", "email": "not-an-address"},
      "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
-    {"client": {"id": "c1", "plan": "platinum"},
-     "competitors": [{"name": "A", "pages": [{"url": "http://localhost/x"}]}]},
 ])
 def test_invalid_configs_raise(bad, tmp_path):
     with pytest.raises(ConfigError):
@@ -90,25 +88,28 @@ def test_www_and_bare_host_count_as_the_same_site(tmp_path):
 
 def test_client_section_and_default_id_from_file_name(tmp_path):
     p = tmp_path / "kaveri-home.yaml"
-    p.write_text("client: {name: Kaveri Home, email: owner@kaveri.example, plan: starter}\n"
+    p.write_text("client: {name: Kaveri Home, email: owner@kaveri.example}\n"
                  "competitors:\n  - name: A\n    pages:\n      - url: http://localhost:1/\n",
                  encoding="utf-8")
     c = load_config(p).client
-    assert (c.id, c.name, c.email, c.plan) == ("kaveri-home", "Kaveri Home", "owner@kaveri.example", "starter")
+    assert (c.id, c.name, c.email) == ("kaveri-home", "Kaveri Home", "owner@kaveri.example")
     assert parse_config(GOOD, base_dir=tmp_path).client is None
 
 
-def _with_plan(plan, competitors, pages):
-    return {"client": {"id": "c1", "plan": plan},
-            "competitors": [{"name": f"C{i}", "pages": [{"url": f"http://c{i}.example/{j}"} for j in range(pages)]}
+def _many(competitors, pages, client=None):
+    data = {"competitors": [{"name": f"C{i}", "pages": [{"url": f"http://c{i}.example/{j}"} for j in range(pages)]}
                             for i in range(competitors)]}
+    if client is not None:
+        data["client"] = client
+    return data
 
 
-@pytest.mark.parametrize("plan", sorted(PLANS))
-def test_plan_limits(plan, tmp_path):
-    lim = PLANS[plan]
-    parse_config(_with_plan(plan, lim["competitors"], lim["pages_per_competitor"]), base_dir=tmp_path)
-    with pytest.raises(ConfigError, match="competitors"):
-        parse_config(_with_plan(plan, lim["competitors"] + 1, 1), base_dir=tmp_path)
-    with pytest.raises(ConfigError, match="pages per competitor"):
-        parse_config(_with_plan(plan, 1, lim["pages_per_competitor"] + 1), base_dir=tmp_path)
+def test_no_limit_on_competitors_or_pages(tmp_path):
+    cfg = parse_config(_many(40, 30, {"id": "c1"}), base_dir=tmp_path)
+    assert len(cfg.competitors) == 40 and all(len(c.pages) == 30 for c in cfg.competitors)
+
+
+def test_old_plan_key_is_ignored(tmp_path):
+    # configs written for the old hosted service may still carry `plan:`; it no longer means anything
+    cfg = parse_config(_many(30, 20, {"id": "c1", "plan": "starter"}), base_dir=tmp_path)
+    assert cfg.client.id == "c1" and not hasattr(cfg.client, "plan")

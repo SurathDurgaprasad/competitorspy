@@ -9,9 +9,19 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Callable, Mapping, Protocol
 
 DEFAULT_MODEL = "claude-opus-5-5"
+_KEY_RE = re.compile(r"sk-ant-[A-Za-z0-9_-]+")
+
+
+def _scrub(text: str) -> str:
+    """Error text goes into the report, so it must never carry an API key."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if key:
+        text = text.replace(key, "[key]")
+    return _KEY_RE.sub("[key]", text)[:300]
 
 
 class Summarizer(Protocol):
@@ -92,7 +102,7 @@ class AnthropicSummarizer:
             self.source = "llm"
             return text
         except Exception as e:  # noqa: BLE001 - any failure falls back to the offline summary
-            self.source = f"deterministic (LLM failed: {e.__class__.__name__}: {e})"
+            self.source = _scrub(f"deterministic (LLM failed: {e.__class__.__name__}: {e})")
             return self._fallback.summarize(competitor, changes, week)
 
 

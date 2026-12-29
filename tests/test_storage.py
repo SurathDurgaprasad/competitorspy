@@ -86,7 +86,7 @@ class _FakePg:
     """Stands in for a psycopg connection: checks the SQL is in Postgres form, runs it on SQLite.
 
     This proves the hosted code path (placeholders, schema, row access) without a server. It is
-    not a substitute for one run against real Postgres before go-live (see DEPLOY.md).
+    not a substitute for one run against real Postgres before relying on it (see DEPLOY.md).
     """
 
     def __init__(self):

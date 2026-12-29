@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CompetitorSpy demo</title>
-<meta name="claude:search" content="The demo page for CompetitorSpy, a weekly service that reads competitors' public web pages and sends one report of price moves, new and removed plans or products, reworded headlines, jobs and blog posts. It opens on a newspaper-style price board built from the sample report, with a magnifying lens on the biggest move, then the full sample report, plans in rupees with a plan finder, and how pages are read politely.">
+<meta name="description" content="CompetitorSpy is a free, open-source tool that reads competitors' public web pages each week and writes one report of price moves, new and removed plans or products, reworded headlines, jobs and blog posts.">
+<meta name="claude:search" content="The demo page for CompetitorSpy, a free, open-source tool that reads competitors' public web pages each week and writes one report of price moves, new and removed plans or products, reworded headlines, jobs and blog posts. It opens on a newspaper-style price board built from the sample report, then the full sample report, a Monday brief that Claude can write with the visitor's own API key, how to run it yourself, and how pages are read politely.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Sofia+Sans+Extra+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -125,21 +126,64 @@ section{padding:64px 0;border-top:1px solid var(--rule)}
 .report-frame iframe{display:block;width:100%;max-width:1000px;height:960px;border:1px solid var(--rule);background:var(--sheet)}
 .report-frame p{margin-top:12px}
 
-/* plans */
-.finder{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;padding:16px 0 20px;border-top:2px solid var(--ink)}
-.finder label{display:block;font:700 18px/1 var(--disp);color:var(--grey);margin-bottom:8px}
-.finder input{width:7rem;min-height:44px;font:600 18px var(--text);color:var(--ink);background:var(--sheet);border:1.5px solid var(--ink);border-radius:3px;padding:0 10px}
-.finder .help{font-size:14px;color:var(--grey);margin-top:4px}
-#fit{flex:1 1 280px;font-size:18px;margin:0;padding:10px 0}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--rule);background:var(--sheet)}
-.plan{padding:24px;border-left:1px solid var(--rule);position:relative}
-.plan:first-child{border-left:0}
-.plan.pick{box-shadow:inset 0 6px 0 var(--ink)}
-.plan.fits{background:var(--soft);box-shadow:inset 0 0 0 3px var(--ink)}
-.plan .price{font:900 60px/1 var(--disp);margin:14px 0 2px;font-variant-numeric:lining-nums tabular-nums}
-.plan ul{padding-left:20px;margin:14px 0 0;font-size:17px}
-.plan li{margin:5px 0}
-.plan .fitnote{font-size:15px;font-weight:600;min-height:1.5em;margin-top:10px}
+/* the Monday brief (Claude, with the visitor's own key) */
+.briefgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px 48px;align-items:start;border-top:2px solid var(--ink);padding-top:18px}
+.keybox{background:var(--sheet);border:1px solid var(--rule);border-top:6px solid var(--ink);padding:20px}
+.keybox h3{margin-bottom:12px}
+.field{margin:0 0 14px}
+.field>label{display:block;font:700 20px/1 var(--disp);margin-bottom:8px}
+.field input[type=password],.field select{width:100%;min-height:46px;font:500 17px var(--text);color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:3px;padding:0 12px}
+.field input[aria-invalid=true]{border-color:var(--cut);box-shadow:inset 4px 0 0 var(--cut)}
+.err{color:var(--cut);font-size:16px;font-weight:600;margin:6px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:17px;margin:0 0 16px;cursor:pointer}
+.check input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ink);flex:none}
+.check small{display:block;font-size:14px;color:var(--grey);line-height:1.35}
+.keyacts{display:flex;flex-wrap:wrap;gap:10px}
+.btn.small{min-height:44px;font-size:19px;padding:0 16px}
+.keystate{display:flex;gap:10px;align-items:baseline;margin:16px 0 0;padding:10px 12px;border:1px dashed var(--rule);font-size:16px;line-height:1.4}
+.keystate::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--grey);transform:translateY(1px)}
+.keystate.on{border-style:solid;border-color:var(--ink)}
+.keystate.on::before{background:var(--ink);border-color:var(--ink)}
+.keynote{font-size:15px;color:var(--grey);line-height:1.45;margin:14px 0 0}
+.keynote a{color:var(--grey)}
+.desk{min-width:0}
+.deskbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:6px}
+.deskbar .src{flex:1 1 220px;font-size:16px;color:var(--grey);margin:0}
+.filebtn{position:relative}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.filebtn:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+#briefMsg{min-height:1.6em;font-size:16px;margin:6px 0 4px}
+#briefMsg.bad{color:var(--cut);font-weight:600}
+.briefs{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:36px;column-rule:1px solid var(--rule)}
+.briefs li{break-inside:avoid;padding:14px 0 18px;border-top:1px solid var(--rule)}
+.briefs h4{font:800 30px/1 var(--disp);margin:0 0 4px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.briefs h4 span{font:700 17px/1 var(--disp);color:var(--grey);white-space:nowrap}
+.briefs p{margin:6px 0 8px;font-size:18px}
+.briefs p:first-of-type::first-letter{font:900 3.1em/.8 var(--disp);float:left;margin:4px 8px 0 0}
+.byline{font-size:14px;color:var(--grey);border-left:3px solid var(--rule);padding-left:8px}
+.byline.ai{border-left-color:var(--ink);color:var(--ink)}
+.byline.fail{border-left-color:var(--cut);color:var(--cut)}
+.briefs li[aria-busy=true] p{opacity:.45}
+
+/* free and open source */
+.freegrid{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px 56px;border-top:2px solid var(--ink);padding-top:18px}
+.gets{margin:0}
+.gets>div{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:0 10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.gets dt{font:700 23px/1.1 var(--disp);grid-column:2}
+.gets dd{margin:4px 0 0;font-size:16px;line-height:1.45;color:var(--grey);grid-column:2}
+.gets .g{grid-row:1/3;grid-column:1;font-size:26px;padding-top:2px}
+.recipe{background:var(--ink);color:var(--paper);padding:22px 22px 18px;border-radius:3px}
+.recipe h3{color:var(--paper);margin-bottom:6px}
+.recipe p{color:inherit;opacity:.85;font-size:16px}
+.recipe pre{margin:12px 0 14px;padding:14px 0;border-top:1px solid color-mix(in srgb,var(--paper) 30%,transparent);border-bottom:1px solid color-mix(in srgb,var(--paper) 30%,transparent);overflow-x:auto;font:500 15px/1.75 ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;white-space:pre}
+.recipe .btn{border-color:var(--paper);color:var(--paper)}
+.recipe .btn.main{background:var(--paper);color:var(--ink)}
+.recipe .row2{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.recipe output{font-size:15px}
+.recipe a{color:var(--paper)}
+.star{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:22px;padding-top:16px;border-top:1px solid var(--rule)}
+.star p{margin:0;flex:1 1 260px}
+.star svg{width:20px;height:20px;margin-right:8px;flex:none}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 44px}
 .rules p{margin:0;border-left:3px solid var(--ink);padding-left:14px}
 footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color:var(--grey)}
@@ -147,12 +191,12 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
 @media (max-width:980px){
  .hero{grid-template-columns:minmax(0,1fr);padding-top:28px}
  .intro{grid-template-columns:minmax(0,1fr)}
+ .briefgrid{grid-template-columns:minmax(0,1fr)}
  .kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:720px){
  nav{display:none}
- .steps,.rules,.kinds,.plans{grid-template-columns:minmax(0,1fr)}
- .plan{border-left:0;border-top:1px solid var(--rule)}.plan:first-child{border-top:0}
+ .steps,.rules,.kinds,.freegrid{grid-template-columns:minmax(0,1fr)}
  .detail{grid-template-columns:minmax(0,1fr)}
  .report-frame iframe{height:780px}
 }
@@ -173,7 +217,7 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
 <a class="skip" href="#main">Skip to the page</a>
 <header class="mast"><div class="wrap">
  <a class="brand" href="#main" aria-label="CompetitorSpy, top of page"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2"><circle cx="13" cy="13" r="9"/><path d="M20 20l9 9" stroke-linecap="round"/></svg>CompetitorSpy</a>
- <nav aria-label="Sections"><a href="#how">How it works</a><a href="#watch">What it notices</a><a href="#sample">Sample report</a><a href="#pricing">Plans</a><a href="#rules">How we read pages</a></nav>
+ <nav aria-label="Sections"><a href="#how">How it works</a><a href="#watch">What it notices</a><a href="#sample">Sample report</a><a href="#brief">Claude brief</a><a href="#free">Run it yourself</a><a href="#rules">How we read pages</a></nav>
 </div></header>
 <div class="edition"><div class="wrap"><span>Monday brief, sample edition</span><span id="edition">All businesses on this page are made up</span></div></div>
 
@@ -181,9 +225,9 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
 <div class="wrap hero">
  <div>
   <h1>See what your competitors changed this week, every Monday.</h1>
-  <p class="lede">Add the public pages of up to 25 rivals. CompetitorSpy reads them each week and sends one short report: price moves, new and removed plans or products, reworded headlines and calls to action, new sections, job openings and blog posts, each scored and linked to the page it was seen on.</p>
-  <div class="acts"><a class="btn main" href="#sample">Read the sample report</a><a class="btn" href="#pricing">See plans</a></div>
-  <p class="quiet">Plans from ₹999 a month. Public pages only, and every site's robots.txt is followed.</p>
+  <p class="lede">List the public pages of the rivals you want to watch. CompetitorSpy reads them each week and writes one short report: price moves, new and removed plans or products, reworded headlines and calls to action, new sections, job openings and blog posts, each scored and linked to the page it was seen on.</p>
+  <div class="acts"><a class="btn main" href="#sample">Read the sample report</a><a class="btn" href="#free">Run it yourself</a></div>
+  <p class="quiet">Free and open source under the MIT licence. Public pages only, and every site's robots.txt is followed.</p>
  </div>
 
  <div class="boardwrap" role="region" aria-labelledby="verdict">
@@ -210,11 +254,11 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
 </div>
 
 <section id="how"><div class="wrap">
- <div class="intro"><h2>How it works</h2><p>You tell us who to watch. We do the reading and tell you only what changed.</p></div>
+ <div class="intro"><h2>How it works</h2><p>You list who to watch. It does the reading and tells you only what changed.</p></div>
  <ol class="steps">
-  <li><div class="n" aria-hidden="true">1</div><h3>Add your rivals</h3><p>Paste the pages that matter: home, products or pricing, careers, news. Up to 15 pages per competitor.</p></li>
-  <li><div class="n" aria-hidden="true">2</div><h3>We read them weekly</h3><p>Each page is saved and compared with last week. Prices, plans and products are read from the page itself, not guessed, and timestamps or session tokens do not count as changes.</p></li>
-  <li><div class="n" aria-hidden="true">3</div><h3>You get one report</h3><p>A Monday morning email with the biggest changes first, a significance score per competitor, and a link to each page.</p></li>
+  <li><div class="n" aria-hidden="true">1</div><h3>Add your rivals</h3><p>List the pages that matter in one YAML file: home, products or pricing, careers, news. As many as you like.</p></li>
+  <li><div class="n" aria-hidden="true">2</div><h3>It reads them weekly</h3><p>Each page is saved and compared with last week. Prices, plans and products are read from the page itself, not guessed, and timestamps or session tokens do not count as changes.</p></li>
+  <li><div class="n" aria-hidden="true">3</div><h3>You get one report</h3><p>HTML, Markdown and JSON with the biggest changes first, a significance score per competitor and a link to each page. Email it to yourself if you like.</p></li>
  </ol>
 </div></section>
 
@@ -224,21 +268,72 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
 </div></section>
 
 <section id="sample"><div class="wrap">
- <div class="intro"><h2>Sample weekly report</h2><p>This is the report a client gets. Bramblecloud, Quillstack and Ferntide Labs are invented businesses on local test sites. Three pages were skipped on purpose to show a robots.txt rule being followed, and one page that no longer exists is listed as an error. Ferntide only changed timestamps and tokens, so it reports nothing.</p></div>
+ <div class="intro"><h2>Sample weekly report</h2><p>This is the report you get each week. Bramblecloud, Quillstack and Ferntide Labs are invented businesses on local test sites. Three pages were skipped on purpose to show a robots.txt rule being followed, and one page that no longer exists is listed as an error. Ferntide only changed timestamps and tokens, so it reports nothing.</p></div>
  <div class="report-frame">
   <iframe src="report.html" title="Sample CompetitorSpy weekly report" loading="lazy"></iframe>
   <p class="quiet"><a href="report.html">Open the report on its own</a></p>
  </div>
 </div></section>
 
-<section id="pricing"><div class="wrap">
- <div class="intro"><h2>Plans</h2><p>Monthly, in Indian rupees, before GST. Cancel any month.</p></div>
- <div class="finder">
-  <div><label for="nRivals">Rivals to watch</label><input id="nRivals" type="number" min="1" max="99" value="3" inputmode="numeric" aria-describedby="hRivals"><div class="help" id="hRivals">Competitors</div></div>
-  <div><label for="nPages">Pages for each</label><input id="nPages" type="number" min="1" max="99" value="4" inputmode="numeric" aria-describedby="hPages"><div class="help" id="hPages">Home, prices, careers, news</div></div>
-  <p id="fit" aria-live="polite"></p>
+<section id="brief"><div class="wrap">
+ <div class="intro"><h2>The Monday brief, written by Claude</h2><p>Each rival's changes in two or three plain sentences. Without a key you see the built-in template summary. Add your own Claude API key and Claude writes the brief, right here in your browser.</p></div>
+ <div class="briefgrid">
+  <form class="keybox" id="keyForm" novalidate aria-labelledby="keyTitle">
+   <h3 id="keyTitle">Your Claude API key</h3>
+   <div class="field">
+    <label for="apiKey">API key</label>
+    <input id="apiKey" name="apiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="keyErr keyNote">
+    <p class="err" id="keyErr" hidden></p>
+   </div>
+   <label class="check"><input type="checkbox" id="remember"><span>Remember on this device<small>Off: the key is forgotten when you close this tab.</small></span></label>
+   <div class="field">
+    <label for="model">Model</label>
+    <select id="model"></select>
+   </div>
+   <div class="keyacts"><button class="btn main small" type="submit">Save key</button><button class="btn small" type="button" id="forget">Remove key</button></div>
+   <p class="keystate" id="keyState" role="status">Template mode: add your Claude key for AI-written results</p>
+   <p class="keynote" id="keyNote">Your key stays in this browser. It is sent only with your own AI requests and is never stored on our server. This page has no server: requests go from your browser straight to Anthropic, and the usage is billed to your own Anthropic account. Get a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">https://platform.claude.com/settings/keys</a></p>
+  </form>
+  <div class="desk">
+   <div class="deskbar">
+    <button class="btn main" type="button" id="write">Write the brief with Claude</button>
+    <span class="btn filebtn"><input type="file" id="reportFile" accept=".json,application/json" aria-label="Open your own report.json">Open your report.json</span>
+    <p class="src" id="briefSrc">Showing the sample report.</p>
+   </div>
+   <p id="briefMsg" aria-live="polite"></p>
+   <ul class="briefs" id="briefs"></ul>
+   <p class="quiet">Only the list of changes (titles, old and new values, page links) is sent to Claude, never whole pages, and the prompt tells Claude to treat that text as data. A report.json you open is read in this browser and is not uploaded anywhere else.</p>
+  </div>
  </div>
- <div class="plans" id="plans"></div>
+</div></section>
+
+<section id="free"><div class="wrap">
+ <div class="intro"><h2>Free and open source</h2><p>No sign-up, no account, nothing to pay. Run it on your own computer or in a free GitHub Actions job in your own fork.</p></div>
+ <div class="freegrid">
+  <dl class="gets">
+   <div><span class="g" aria-hidden="true">±</span><dt>Price and product moves</dt><dd>Old and new price side by side with the change in percent, plans and products that appeared or disappeared.</dd></div>
+   <div><span class="g" aria-hidden="true">~</span><dt>Wording, jobs and news</dt><dd>Reworded headlines and calls to action, new sections, job openings and blog posts, each scored for how much it matters.</dd></div>
+   <div><span class="g" aria-hidden="true">+</span><dt>Reports you own</dt><dd>HTML, Markdown and JSON files on your disk, in SQLite or your own Postgres. Optional email through Resend.</dd></div>
+   <div><span class="g" aria-hidden="true">✓</span><dt>Polite by design</dt><dd>robots.txt first, a named user agent, rate limits and conditional requests. No logins, no getting past bot checks.</dd></div>
+   <div><span class="g" aria-hidden="true">✎</span><dt>Bring your own Claude key</dt><dd>Summaries from Claude with your key, on the command line or on this page. Without one, the built-in summaries still work.</dd></div>
+  </dl>
+  <div class="recipe">
+   <h3>Run it yourself in 2 minutes</h3>
+   <p>Python 3.11 or later. The demo serves three made-up sites on your own machine and builds the sample report you see above.</p>
+<pre id="recipe">git clone https://github.com/SurathDurgaprasad/competitorspy.git
+cd competitorspy
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[test]"
+.venv/bin/python scripts/demo.py</pre>
+   <div class="row2"><button class="btn main small" type="button" id="copyRecipe">Copy commands</button><output id="copied" for="copyRecipe"></output></div>
+   <p style="margin-top:14px">On Windows use <code>.venv\Scripts\python</code>. Then copy <code>examples/watchlist.yaml</code>, add your rivals and run <code>competitorspy run --config your.yaml</code>.</p>
+  </div>
+ </div>
+ <div class="star">
+  <a class="btn main" id="starLink" href="https://github.com/SurathDurgaprasad/competitorspy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>Star on GitHub</a>
+  <a class="btn" id="guideLink" href="https://github.com/SurathDurgaprasad/competitorspy#readme">Read the setup guide</a>
+  <p class="quiet">Issues and pull requests are welcome. The code is under the MIT licence.</p>
+ </div>
 </div></section>
 
 <section id="rules"><div class="wrap">
@@ -247,23 +342,21 @@ footer{border-top:3px double var(--ink);padding:26px 0 44px;font-size:16px;color
   <p><b>Public pages only.</b> We never sign in, and a page that asks for a password is skipped.</p>
   <p><b>robots.txt comes first.</b> If a site asks bots to stay away from a page, we do, and the report says so.</p>
   <p><b>No getting past bot checks.</b> A CAPTCHA or "verify you are human" page ends the visit to that page.</p>
-  <p><b>Slow and named.</b> Ten seconds or more between visits to a site, longer if its robots.txt asks, under the name competitorspy/1.0. Unchanged pages cost a short "not modified" answer.</p>
+  <p><b>Slow and named.</b> Visits to each site are spaced out (the watch-list template uses ten seconds), longer if its robots.txt asks, under the name competitorspy/1.0. Unchanged pages cost a short "not modified" answer.</p>
  </div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
- <p>CompetitorSpy is a working demo. Sign-up and payments are not open yet. All businesses on this page are made up.</p>
+ <p>CompetitorSpy is free and open source under the MIT licence. <a href="https://github.com/SurathDurgaprasad/competitorspy">Source on GitHub</a>. All businesses on this page are made up.</p>
 </div></footer>
 
 <script>
 {
 const KINDS = [{"kind": "headline_change", "label": "Headline change", "example": "Bramblecloud: Headline: “Store everything, safely” → “Storage that scales with you”"}, {"kind": "cta_change", "label": "Call-to-action change", "example": "Bramblecloud: CTA: “Start free trial” → “Get started free”"}, {"kind": "new_section", "label": "New section", "example": "Bramblecloud: New section: Edge caching"}, {"kind": "pricing_change", "label": "Pricing change", "example": "Bramblecloud: Starter: $9 → $12"}, {"kind": "new_product", "label": "New product / plan", "example": "Bramblecloud: New product / plan: Scale"}, {"kind": "new_job", "label": "New job posting", "example": "Bramblecloud: New job posting: Senior Site Reliability Engineer"}, {"kind": "new_blog_post", "label": "New blog post", "example": "Bramblecloud: New blog post: Introducing the Scale plan"}, {"kind": "removed_product", "label": "Removed product / plan", "example": "Quillstack: Removed product / plan: Quill Archive"}];
-const PLANS = [{"id": "starter", "name": "Starter", "price_inr": 999, "competitors": 3, "pages_per_competitor": 5, "features": ["Weekly report by email", "Prices, plans and products", "Links to every change"]}, {"id": "growth", "name": "Growth", "price_inr": 2499, "competitors": 8, "pages_per_competitor": 10, "features": ["Everything in Starter", "Jobs, blog posts, headlines and calls to action", "Significance score per competitor"]}, {"id": "agency", "name": "Agency", "price_inr": 4999, "competitors": 25, "pages_per_competitor": 15, "features": ["Everything in Growth", "One report per client workspace", "JSON export of every report"]}];
 const SAMPLE = {"week": "2026-W52", "previous_week": "2026-W51", "totals": {"competitors": 3, "pages": 15, "changes": 10, "skipped": 3, "errors": 1}, "board": [{"who": "Bramblecloud", "kind": "pricing_change", "item": "Starter", "score": 83, "old": "$9", "new": "$12", "detail": "+33.3% (USD)", "url": "http://127.0.0.1:8101/pricing.html"}, {"who": "Quillstack", "kind": "pricing_change", "item": "Pro", "score": 62, "old": "€40", "new": "€35", "detail": "-12.5% (EUR)", "url": "http://127.0.0.1:8102/pricing.html"}, {"who": "Bramblecloud", "kind": "new_product", "item": "Scale", "score": 55, "old": null, "new": "$79", "detail": "price: $79", "url": "http://127.0.0.1:8101/pricing.html"}, {"who": "Quillstack", "kind": "removed_product", "item": "Quill Archive", "score": 50, "old": null, "new": null, "detail": "", "url": "http://127.0.0.1:8102/products.html"}, {"who": "Quillstack", "kind": "new_product", "item": "Quill AI Assist", "score": 45, "old": null, "new": null, "detail": "Drafting help that cites your own documents.", "url": "http://127.0.0.1:8102/products.html"}]};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
 const parseNum = s => { const n = parseFloat(String(s).replace(/[^\d.]/g, '')); return isFinite(n) ? n : NaN; };
 const curOf = s => String(s || '').replace(/[\d.,\s]/g, '');
 const money = (sym, n) => sym + n.toLocaleString('en-US', {maximumFractionDigits: 2});
@@ -362,26 +455,17 @@ $('kinds').innerHTML = GROUPS.map(([name, ks]) => {
     `<div><dt><span class="g${k.kind.startsWith('removed_') ? ' down' : ''}" aria-hidden="true">${glyph(k.kind)}</span>${esc(k.label)}</dt><dd>${esc(k.example)}</dd></div>`).join('')}</dl></div>` : '';
 }).join('');
 
-// plans and plan finder
-const WHO = {starter:'For one shop or brand', growth:'Most shops start here', agency:'For marketing agencies'};
-$('plans').innerHTML = PLANS.map(p => `<div class="plan${p.id === 'growth' ? ' pick' : ''}" id="plan-${esc(p.id)}"><h3>${esc(p.name)}</h3><div class="quiet">${WHO[p.id] || ''}</div>
-  <div class="price">${inr(p.price_inr)}</div><div class="quiet">a month</div>
-  <ul><li>Up to ${p.competitors} competitors, ${p.pages_per_competitor} pages each</li>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul><div class="fitnote" id="fn-${esc(p.id)}"></div></div>`).join('');
-function findPlan(){
-  const c = Math.round(parseNum($('nRivals').value)), p = Math.round(parseNum($('nPages').value));
-  PLANS.forEach(x => { $('plan-' + x.id).classList.remove('fits'); $('fn-' + x.id).textContent = ''; });
-  if (!(c >= 1) || !(p >= 1)) { $('fit').textContent = 'Type how many rivals and pages, 1 or more.'; return; }
-  const hit = PLANS.find(x => c <= x.competitors && p <= x.pages_per_competitor);
-  const max = PLANS[PLANS.length - 1];
-  if (!hit) { $('fit').textContent = `That is more than ${max.name} covers (${max.competitors} rivals, ${max.pages_per_competitor} pages each). Pick the pages that matter most.`; return; }
-  $('plan-' + hit.id).classList.add('fits'); $('fn-' + hit.id).textContent = 'Fits what you typed';
-  $('fit').textContent = `${hit.name} fits ${c} ${c === 1 ? 'rival' : 'rivals'} with ${p} ${p === 1 ? 'page' : 'pages'} each, for ${inr(hit.price_inr)} a month.`;
-}
-$('nRivals').addEventListener('input', findPlan); $('nPages').addEventListener('input', findPlan);
-findPlan();
+// copy the run-it-yourself commands
+$('copyRecipe').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('recipe').textContent); $('copied').textContent = 'Copied'; }
+  catch { $('copied').textContent = 'Select the commands and copy them by hand'; }
+});
 requestAnimationFrame(() => pick(0, true));
 if (document.fonts) document.fonts.ready.then(() => pick(sel, true));
 }
 </script>
+<script type="application/json" id="briefData">{"week": "2026-W52", "previous_week": "2026-W51", "competitors": [{"name": "Bramblecloud", "score": 100, "level": "high", "summary": "Bramblecloud: 7 changes in 2026-W52 (1× pricing change, 1× new product / plan, 1× headline change, 1× call-to-action change, 1× new job posting, 1× new section, 1× new blog post). Most significant: Starter: $9 → $12, +33.3% (USD); New product / plan: Scale; Headline: “Store everything, safely” → “Storage that scales with you”.", "changes": [{"label": "Headline change", "title": "Headline: “Store everything, safely” → “Storage that scales with you”", "old": "Store everything, safely", "new": "Storage that scales with you", "detail": "", "score": 35, "page_url": "http://127.0.0.1:8101/"}, {"label": "Call-to-action change", "title": "CTA: “Start free trial” → “Get started free”", "old": "Start free trial", "new": "Get started free", "detail": "", "score": 30, "page_url": "http://127.0.0.1:8101/"}, {"label": "New section", "title": "New section: Edge caching", "old": null, "new": "Edge caching", "detail": "Serve files from 40 regions with automatic caching.", "score": 25, "page_url": "http://127.0.0.1:8101/"}, {"label": "Pricing change", "title": "Starter: $9 → $12", "old": "$9", "new": "$12", "detail": "+33.3% (USD)", "score": 83, "page_url": "http://127.0.0.1:8101/pricing.html"}, {"label": "New product / plan", "title": "New product / plan: Scale", "old": null, "new": "Scale", "detail": "price: $79", "score": 55, "page_url": "http://127.0.0.1:8101/pricing.html"}, {"label": "New job posting", "title": "New job posting: Senior Site Reliability Engineer", "old": null, "new": "Senior Site Reliability Engineer", "detail": "Remote (EU) - Infrastructure", "score": 25, "page_url": "http://127.0.0.1:8101/careers.html"}, {"label": "New blog post", "title": "New blog post: Introducing the Scale plan", "old": null, "new": "Introducing the Scale plan", "detail": "December 18, 2026 / Our new plan for growing teams.", "score": 15, "page_url": "http://127.0.0.1:8101/blog.html"}]}, {"name": "Quillstack", "score": 86, "level": "high", "summary": "Quillstack: 3 changes in 2026-W52 (1× pricing change, 1× removed product / plan, 1× new product / plan). Most significant: Pro: €40 → €35, -12.5% (EUR); Removed product / plan: Quill Archive; New product / plan: Quill AI Assist.", "changes": [{"label": "Removed product / plan", "title": "Removed product / plan: Quill Archive", "old": "Quill Archive", "new": null, "detail": "", "score": 50, "page_url": "http://127.0.0.1:8102/products.html"}, {"label": "New product / plan", "title": "New product / plan: Quill AI Assist", "old": null, "new": "Quill AI Assist", "detail": "Drafting help that cites your own documents.", "score": 45, "page_url": "http://127.0.0.1:8102/products.html"}, {"label": "Pricing change", "title": "Pro: €40 → €35", "old": "€40", "new": "€35", "detail": "-12.5% (EUR)", "score": 62, "page_url": "http://127.0.0.1:8102/pricing.html"}]}, {"name": "Ferntide Labs", "score": 0, "level": "none", "summary": "No meaningful changes detected for Ferntide Labs in 2026-W52.", "changes": []}]}</script>
+<script src="config.js"></script>
+<script type="module" src="byok.js"></script>
 </body>
 </html>

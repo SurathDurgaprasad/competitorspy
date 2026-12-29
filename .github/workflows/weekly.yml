@@ -1,8 +1,15 @@
-name: Weekly competitor reports
+name: Weekly competitor reports (opt-in, for your own fork)
+
+# Off by default. This job reads real websites, so it only runs in a repository whose owner
+# switched it on: Settings > Secrets and variables > Actions > Variables, CS_WEEKLY_ENABLED = 1.
+# It reads the watch lists in watchlists/ (empty in the upstream repository).
+# Optional: CS_DATABASE_URL (secret, a free Postgres such as Supabase's free tier) so each week
+# can be compared with the last; ANTHROPIC_API_KEY (secret, your own key) for Claude-written
+# summaries; CS_RESEND_API_KEY + CS_MAIL_FROM + CS_SEND_ENABLED=1 to email the reports.
 
 on:
   schedule:
-    # Mondays 01:30 UTC = 07:00 IST. GitHub may start scheduled runs some minutes late.
+    # Mondays 01:30 UTC. GitHub may start scheduled runs some minutes late.
     - cron: "30 1 * * 1"
   workflow_dispatch:
     inputs:
@@ -19,39 +26,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
-      - run: pip install -e ".[test]"
-      - run: python -m pytest -q
-
   run:
-    needs: tests
+    if: ${{ vars.CS_WEEKLY_ENABLED == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: pip install ".[hosted]"
+      - run: pip install -e ".[test,hosted,llm]"
+      - run: python -m pytest -q
       - name: Read pages and build reports
         env:
           CS_DATABASE_URL: ${{ secrets.CS_DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CS_RESEND_API_KEY: ${{ secrets.CS_RESEND_API_KEY }}
           CS_MAIL_FROM: ${{ vars.CS_MAIL_FROM }}
           CS_SEND_ENABLED: ${{ vars.CS_SEND_ENABLED }}
           CS_SEND_ONLY_TO: ${{ vars.CS_SEND_ONLY_TO }}
         run: |
-          if ls clients-live/*.y*ml >/dev/null 2>&1 && [ -z "$CS_DATABASE_URL" ]; then
-            echo "::error::CS_DATABASE_URL is not set. Each Actions run starts empty, so without a lasting database every week would be a baseline and no report would show changes."
-            exit 1
+          if ! ls watchlists/*.y*ml >/dev/null 2>&1; then
+            echo "No watch lists in watchlists/; nothing to do."
+            exit 0
+          fi
+          if [ -z "$CS_DATABASE_URL" ]; then
+            echo "::warning::CS_DATABASE_URL is not set. Each Actions run starts empty, so every week will be a baseline with no changes to report."
           fi
           SEND=""
           if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.send }}" = "true" ]; then SEND="--send"; fi
-          competitorspy run-all --configs-dir clients-live --out output $SEND
+          LLM=""
+          if [ -n "$ANTHROPIC_API_KEY" ]; then LLM="--llm"; fi
+          competitorspy run-all --configs-dir watchlists --out output $SEND $LLM
       - name: Keep the reports for 30 days
         if: always()
         uses: actions/upload-artifact@v4

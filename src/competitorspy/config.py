@@ -12,19 +12,6 @@ from .extract import DEFAULT_IGNORE_PATTERNS
 
 PAGE_TYPES = ("homepage", "pricing", "product", "careers", "blog", "other")
 
-# Plans for the hosted service (prices in INR a month, before GST). A config with a
-# ``client.plan`` is checked against these limits when it loads; the landing page in
-# demo/ is built from the same table.
-PLANS = {
-    "starter": {"name": "Starter", "price_inr": 999, "competitors": 3, "pages_per_competitor": 5,
-                "features": ["Weekly report by email", "Prices, plans and products", "Links to every change"]},
-    "growth": {"name": "Growth", "price_inr": 2499, "competitors": 8, "pages_per_competitor": 10,
-               "features": ["Everything in Starter", "Jobs, blog posts, headlines and calls to action",
-                            "Significance score per competitor"]},
-    "agency": {"name": "Agency", "price_inr": 4999, "competitors": 25, "pages_per_competitor": 15,
-               "features": ["Everything in Growth", "One report per client workspace",
-                            "JSON export of every report"]},
-}
 _CLIENT_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 DEFAULT_USER_AGENT = "competitorspy/1.0"
@@ -76,11 +63,11 @@ class Competitor:
 
 @dataclass
 class Client:
-    """Who the report is for. Optional for a personal run; needed for ``run-all --send``."""
+    """Who the report is for (a person, team or brand). Optional for a single run; needed by
+    ``run-all``, where it keeps each config's snapshots apart, and by ``--send``."""
     id: str
     name: str = ""
     email: str | None = None
-    plan: str | None = None
 
 
 @dataclass
@@ -120,24 +107,7 @@ def _parse_client(raw, default_id: str | None) -> Client | None:
     email = raw.get("email")
     if email is not None and not _EMAIL_RE.match(str(email)):
         raise ConfigError(f"client {cid}: email {email!r} does not look like an address")
-    plan = raw.get("plan")
-    if plan is not None and plan not in PLANS:
-        raise ConfigError(f"client {cid}: plan {plan!r} not one of {tuple(PLANS)}")
-    return Client(id=cid, name=str(raw.get("name") or cid), email=str(email) if email else None, plan=plan)
-
-
-def check_plan(cfg: "Config") -> None:
-    """Raise ConfigError if the config watches more than the client's plan covers."""
-    if cfg.client is None or cfg.client.plan is None:
-        return
-    plan = PLANS[cfg.client.plan]
-    if len(cfg.competitors) > plan["competitors"]:
-        raise ConfigError(f"{plan['name']} plan covers {plan['competitors']} competitors; "
-                          f"{cfg.client.id} lists {len(cfg.competitors)}")
-    for comp in cfg.competitors:
-        if len(comp.pages) > plan["pages_per_competitor"]:
-            raise ConfigError(f"{plan['name']} plan covers {plan['pages_per_competitor']} pages per "
-                              f"competitor; {comp.name} has {len(comp.pages)}")
+    return Client(id=cid, name=str(raw.get("name") or cid), email=str(email) if email else None)
 
 
 def _as_list(v) -> list[str]:
@@ -214,10 +184,8 @@ def parse_config(data: dict, base_dir: Path | None = None, default_client_id: st
             raise ConfigError(f"{name}: at least one page is required")
         competitors.append(Competitor(name=name, pages=pages, base_url=base_url,
                                       ignore_patterns=_check_patterns(c.get("ignore_patterns"), name)))
-    cfg = Config(settings=settings, competitors=competitors,
-                 client=_parse_client(data.get("client"), default_client_id))
-    check_plan(cfg)
-    return cfg
+    return Config(settings=settings, competitors=competitors,
+                  client=_parse_client(data.get("client"), default_client_id))
 
 
 def load_config(path: str | Path) -> Config:
