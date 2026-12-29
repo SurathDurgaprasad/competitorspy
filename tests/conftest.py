@@ -23,6 +23,9 @@ def install_network_guard(mp: pytest.MonkeyPatch) -> None:
 
     mp.setattr(socket.socket, "connect", guarded)
     mp.delenv("ANTHROPIC_API_KEY", raising=False)
+    # hosted settings from a developer's shell must never leak into a test run
+    for name in ("CS_DATABASE_URL", "CS_SEND_ENABLED", "CS_RESEND_API_KEY", "CS_MAIL_FROM", "CS_SEND_ONLY_TO"):
+        mp.delenv(name, raising=False)
 
 
 class FakeClock:
