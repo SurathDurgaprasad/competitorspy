@@ -5,7 +5,8 @@ import pytest
 import yaml
 
 from competitorspy.cli import main
-from conftest import install_network_guard, start_sites
+import competitorspy.runner as runner
+from conftest import FakeClock, clocked_fetcher, gaps_per_host, install_network_guard, start_sites
 
 INTERVAL = 0.2
 
@@ -53,6 +54,17 @@ def two_weeks(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("e2e")
     with pytest.MonkeyPatch.context() as mp:
         install_network_guard(mp)
+        # Run the rate limiter on a fake clock: deterministic spacing checks, no real sleeping.
+        clock, fetchers = FakeClock(), []
+
+        def make_fetcher(config):
+            s = config.settings
+            f = clocked_fetcher(clock, user_agent=s.user_agent, min_interval=s.rate_limit_seconds,
+                                timeout=s.timeout_seconds, max_bytes=s.max_bytes)
+            fetchers.append(f)
+            return f
+
+        mp.setattr(runner, "make_fetcher", make_fetcher)
         sites = start_sites()
         try:
             cfg = write_config(tmp_path, sites)
@@ -61,7 +73,8 @@ def two_weeks(tmp_path_factory):
                 s.week = 2
             assert main(["run", "--config", str(cfg), "--week", "2026-W52"]) == 0
             report = json.loads((tmp_path / "reports" / "2026-W52" / "report.json").read_text(encoding="utf-8"))
-            yield {"cfg": cfg, "report": report, "dir": tmp_path / "reports" / "2026-W52", "sites": sites}
+            yield {"cfg": cfg, "report": report, "dir": tmp_path / "reports" / "2026-W52", "sites": sites,
+                   "fetchers": fetchers}
         finally:
             for s in sites.values():
                 s.stop()
@@ -140,12 +153,16 @@ def test_conditional_get_used_for_unchanged_pages(two_weeks):
 
 
 def test_rate_limit_respected_per_host(two_weeks):
-    for site in two_weeks["sites"].values():
-        times = [e["time"] for e in site.log]
-        gaps = [b - a for a, b in zip(times, times[1:])]
-        # The limiter spaces request *starts* on the client; arrival times at the
-        # server jitter by connection setup, so allow a fixed 50 ms tolerance.
-        assert min(gaps) >= INTERVAL - 0.05, (site.name, gaps)
+    # One fetcher per weekly run. Every request the servers saw went through the limiter,
+    # and within a run no two requests to one host started less than INTERVAL apart.
+    fetchers = two_weeks["fetchers"]
+    assert len(fetchers) == 2
+    assert sum(len(f.starts) for f in fetchers) == sum(len(s.log) for s in two_weeks["sites"].values())
+    for f in fetchers:
+        gaps = gaps_per_host(f.starts)
+        assert len(gaps) == 3
+        for host, g in gaps.items():
+            assert g and min(g) >= INTERVAL - 1e-9, (host, g)
 
 
 def test_only_identifiable_user_agent(two_weeks):

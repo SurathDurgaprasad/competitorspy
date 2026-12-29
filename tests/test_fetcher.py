@@ -3,6 +3,7 @@ import time
 import pytest
 
 from competitorspy.fetcher import USER_AGENT, PoliteFetcher, RateLimiter
+from conftest import FakeClock, clocked_fetcher
 
 
 def make(interval=0.0, **kw):
@@ -51,13 +52,14 @@ def test_robots_server_error_means_disallow_all(bramble):
 
 
 def test_rate_limit_spaces_requests_per_host(bramble):
-    f = make(interval=0.3)
+    clock = FakeClock()
+    f = clocked_fetcher(clock, min_interval=0.3, timeout=5, use_env_proxy=False)
     for p in ["/pricing.html", "/careers.html", "/blog.html"]:
         f.fetch(bramble.url(p))
-    times = [e["time"] for e in bramble.log]  # robots + 3 pages
-    assert len(times) == 4
-    gaps = [b - a for a, b in zip(times, times[1:])]
-    assert min(gaps) >= 0.25, gaps
+    assert len(bramble.log) == 4  # robots + 3 pages, each one went through the limiter
+    assert len(f.starts) == 4
+    times = [t for _, t in f.starts]
+    assert [round(b - a, 9) for a, b in zip(times, times[1:])] == [0.3, 0.3, 0.3]
 
 
 def test_rate_limiter_unit_uses_injected_clock():
@@ -73,11 +75,14 @@ def test_rate_limiter_unit_uses_injected_clock():
 def test_crawl_delay_from_robots_is_honoured(bramble):
     bramble.special["/robots.txt"] = (200, {"Content-Type": "text/plain"},
                                       b"User-agent: *\nCrawl-delay: 0.4\nDisallow: /internal/\n", 0)
-    f = make(interval=0.0)
+    clock = FakeClock()
+    f = clocked_fetcher(clock, min_interval=0.0, timeout=5, use_env_proxy=False)
     f.fetch(bramble.url("/pricing.html"))
     f.fetch(bramble.url("/careers.html"))
-    t = [e["time"] for e in bramble.log]
-    assert t[2] - t[1] >= 0.35
+    t = [t for _, t in f.starts]  # robots, pricing, careers
+    assert len(t) == 3 == len(bramble.log)
+    # robots.txt itself goes out before Crawl-delay is known; every page after it waits 0.4 s
+    assert round(t[2] - t[1], 9) == 0.4
 
 
 def test_conditional_get_with_etag(bramble):
